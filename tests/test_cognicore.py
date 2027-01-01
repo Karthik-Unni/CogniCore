@@ -1,21 +1,20 @@
 import os
-import unittest
 import tempfile
-from typing import Dict, Any
+import unittest
 
+from cognicore import Character, Goal, SimulationOrchestrator, World
 from cognicore.emotions.engine import EmotionEngine
-from cognicore.relationships.manager import RelationshipManager
-from cognicore.rag.vector_store import SQLiteVectorStore
-from cognicore.memory.manager import MemoryManager
 from cognicore.memory.memory_types import MemoryType
+from cognicore.rag.vector_store import SQLiteVectorStore
+from cognicore.relationships.manager import RelationshipManager
 from cognicore.rumors.rumor_system import Rumor, RumorTracker
 from cognicore.secrets.secret_system import SecretSystem
-from cognicore import Character, World, SimulationOrchestrator, Goal
+
 
 class TestCogniCoreEngine(unittest.TestCase):
-    
     def setUp(self):
         import random
+
         random.seed(42)
         # Create temp file for sqlite db
         self.db_fd, self.db_path = tempfile.mkstemp()
@@ -45,7 +44,7 @@ class TestCogniCoreEngine(unittest.TestCase):
 
     def test_relationship_manager(self):
         manager = RelationshipManager(agent_id="Dennis")
-        
+
         # Test default initialization
         rel = manager.get_relationship("Marcus")
         self.assertEqual(rel["trust"], 0.0)
@@ -59,7 +58,7 @@ class TestCogniCoreEngine(unittest.TestCase):
         self.assertEqual(manager.get_relationship("Marcus")["trust"], 1.0)
 
         # Reset trust to 0.4, then apply betrayal
-        manager.update_metric("Marcus", "trust", -0.6) # 1.0 - 0.6 = 0.4
+        manager.update_metric("Marcus", "trust", -0.6)  # 1.0 - 0.6 = 0.4
         manager.process_social_event("Marcus", "betrayal", severity=1.0)
         self.assertLess(manager.get_relationship("Marcus")["trust"], 0.0)
 
@@ -71,7 +70,7 @@ class TestCogniCoreEngine(unittest.TestCase):
             importance=8,
             emotional_impact={"suspicion": 0.5},
             timestamp=1.0,
-            tags=["Alden", "gold"]
+            tags=["Alden", "gold"],
         )
 
         self.vector_store.add_memory(
@@ -81,11 +80,13 @@ class TestCogniCoreEngine(unittest.TestCase):
             importance=2,
             emotional_impact={"suspicion": 0.0},
             timestamp=2.0,
-            tags=["Dennis", "forge"]
+            tags=["Dennis", "forge"],
         )
 
         # Query for embezzling should retrieve memory 1 as top match
-        results = self.vector_store.query_memories(agent_id="Katherine", query_text="stole gold", k=1)
+        results = self.vector_store.query_memories(
+            agent_id="Katherine", query_text="stole gold", k=1
+        )
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0]["id"], "mem_1")
 
@@ -95,13 +96,13 @@ class TestCogniCoreEngine(unittest.TestCase):
             origin_agent_id="Dennis",
             about_agent_id="Marcus",
             content="Marcus argued with Dennis at late night.",
-            timestamp=1.0
+            timestamp=1.0,
         )
 
         # Low honesty, high suspicion speaker should mutate the rumor text
         mutated = rumor.mutate(speaker_honesty=0.2, speaker_suspicion=0.8)
         self.assertNotEqual(mutated.content, rumor.content)
-        self.assertIn("threatened to kill", mutated.content.lower()) # check regex replacement
+        self.assertIn("threatened to kill", mutated.content.lower())  # check regex replacement
         self.assertLess(mutated.fidelity, 1.0)
 
         # Receiver should accept rumor if trust is neutral/high
@@ -115,12 +116,13 @@ class TestCogniCoreEngine(unittest.TestCase):
         secret = MemoryType.SECRET
         # Mocking memory class fields
         from cognicore.memory.memory_types import Memory
+
         sec_mem = Memory(
             agent_id="Alden",
             memory_type=secret,
             content="I embezzled town gold.",
             timestamp=1.0,
-            metadata={"secrecy_level": 0.8, "exposed_to": []}
+            metadata={"secrecy_level": 0.8, "exposed_to": []},
         )
 
         # Low trust receiver should be denied secret
@@ -129,7 +131,7 @@ class TestCogniCoreEngine(unittest.TestCase):
             target_agent_id="Katherine",
             target_trust=0.2,
             target_friendship=0.0,
-            agent_emotions={"fear": 0.0, "suspicion": 0.2}
+            agent_emotions={"fear": 0.0, "suspicion": 0.2},
         )
         self.assertFalse(should_reveal)
 
@@ -139,7 +141,7 @@ class TestCogniCoreEngine(unittest.TestCase):
             target_agent_id="Elena",
             target_trust=0.9,
             target_friendship=0.4,
-            agent_emotions={"fear": 0.0, "suspicion": 0.0}
+            agent_emotions={"fear": 0.0, "suspicion": 0.0},
         )
         self.assertTrue(should_reveal_high)
 
@@ -154,15 +156,21 @@ class TestCogniCoreEngine(unittest.TestCase):
         # Character 1: Elena (has a rumor)
         goals_1 = [Goal(id="idle", description="Do chores")]
         elena = Character(
-            agent_id="Elena", name="Elena", personality={"honesty": 0.9},
-            goals=goals_1, vector_store=self.vector_store
+            agent_id="Elena",
+            name="Elena",
+            personality={"honesty": 0.9},
+            goals=goals_1,
+            vector_store=self.vector_store,
         )
-        
+
         # Character 2: Katherine (ignorant of rumor)
         goals_2 = [Goal(id="idle", description="Do chores")]
         katherine = Character(
-            agent_id="Katherine", name="Katherine", personality={"honesty": 0.9},
-            goals=goals_2, vector_store=self.vector_store
+            agent_id="Katherine",
+            name="Katherine",
+            personality={"honesty": 0.9},
+            goals=goals_2,
+            vector_store=self.vector_store,
         )
 
         orchestrator.register_character(elena)
@@ -170,8 +178,11 @@ class TestCogniCoreEngine(unittest.TestCase):
 
         # Seed rumor in Elena
         test_rumor = Rumor(
-            id="rumor_gold", origin_agent_id="Elena", about_agent_id="Alden",
-            content="Alden took some gold from the vault.", timestamp=0.0
+            id="rumor_gold",
+            origin_agent_id="Elena",
+            about_agent_id="Alden",
+            content="Alden took some gold from the vault.",
+            timestamp=0.0,
         )
         elena.rumors.known_rumors["rumor_gold"] = test_rumor
 
@@ -181,12 +192,14 @@ class TestCogniCoreEngine(unittest.TestCase):
 
         # Manually trigger conversation exchange inside a mocked random environment
         from unittest.mock import patch
-        with patch('random.random', return_value=0.0):
+
+        with patch("random.random", return_value=0.0):
             orchestrator._resolve_conversation(speaker=elena, listener=katherine)
 
         # Assert katherine has received the rumor
         self.assertIn("rumor_gold", katherine.rumors.known_rumors)
         self.assertEqual(katherine.rumors.known_rumors["rumor_gold"].content, test_rumor.content)
+
 
 if __name__ == "__main__":
     unittest.main()

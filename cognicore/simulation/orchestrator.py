@@ -1,334 +1,266 @@
-import logging
-import random
-from typing import Dict, Any, List, Optional
-from cognicore.world.environment import World
-from cognicore.agents.agent import Character
-from cognicore.secrets.secret_system import SecretSystem
-from cognicore.rumors.rumor_system import Rumor
+"""Authoritative action validation, social mechanics and world-owned simulation time."""
 
-logger = logging.getLogger("cognicore.simulation")
+from cognicore.contracts import Action, ActionResult, CharacterView, Position, WorldEvent, WorldView
+from cognicore.memory.memory_types import MemoryType
+from cognicore.secrets.secret_system import SecretSystem
+
+
+class InvalidAction(ValueError):
+    pass
+
 
 class SimulationOrchestrator:
-    """
-    Orchestrates the multi-agent execution loop, event broadcasting,
-    action resolution, and social interaction mechanics.
-    """
-    def __init__(self, world: World):
+    def __init__(self, world):
         self.world = world
-        self.agents: Dict[str, Character] = {}
+        self.agents = {}
         self.tick = 0
+        self.revision = 0
+        self.rng = world.rng
 
-    def register_character(self, character: Character):
+    def register_character(self, character, location=None, position=None):
+        if character.id in self.agents:
+            raise ValueError("duplicate character ID")
+        if (
+            self.agents
+            and character.vector_store is not next(iter(self.agents.values())).vector_store
+        ):
+            raise ValueError("characters in one simulation must share a memory store")
+        location = location or self.world.definition.default_location or self.world.locations[0]
+        if location not in self.world.locations:
+            raise ValueError("unknown location")
+        pos = Position.model_validate(position or {})
+        self.world.place_agent(character.id, location)
+        self.world.positions[character.id] = pos
         self.agents[character.id] = character
-        self.world.place_agent(character.id, "Marketplace")  # Default start location
+
+    def validate_action(self, actor_id, action):
+        action = Action.model_validate(action)
+        if actor_id not in self.agents:
+            raise InvalidAction("unknown actor")
+        definition = self.world.definition.actions.get(action.type)
+        if definition is None:
+            raise InvalidAction("action is not enabled")
+        location = self.world.agent_placements[actor_id]
+        kind, target = definition.target_kind, action.target
+        if kind == "none" and target:
+            raise InvalidAction("action does not accept a target")
+        if kind == "location":
+            if target not in self.world.locations or (definition.nearby and target != location):
+                raise InvalidAction("invalid or unreachable location")
+        if kind == "character":
+            if target not in self.agents or target == actor_id:
+                raise InvalidAction("invalid character target")
+            if definition.nearby and self.world.agent_placements[target] != location:
+                raise InvalidAction("target is not nearby")
+        if kind == "object":
+            obj = self.world.objects.get(target)
+            if obj is None or (definition.nearby and obj.location != location):
+                raise InvalidAction("object is not reachable")
+        return action
+
+    def submit_action(self, actor_id, action):
+        action = self.validate_action(actor_id, action)
+        actor = self.agents[actor_id]
+        definition = self.world.definition.actions[action.type]
+        if action.type == "MOVE":
+            self.world.move_agent(actor_id, action.target)
+        elif action.type == "TALK":
+            self._resolve_conversation(actor, self.agents[action.target])
+        elif action.type == "SEARCH":
+            for clue in self.world.get_clues_at(action.target):
+                if actor_id not in clue["found_by"] and self.rng.random() > clue["secrecy"]:
+                    clue["found_by"].append(actor_id)
+                    actor.memory.add_memory(
+                        clue["description"],
+                        MemoryType.EPISODIC,
+                        timestamp=self.tick,
+                        related_entities=[clue["owner"]],
+                    )
+        actor.emotions.update_batch(definition.emotions)
+        if definition.target_kind == "character":
+            actor.relationships.update_batch(action.target, definition.relationships)
+        actor.last_action = action.model_dump()
+        actor.memory.add_memory(
+            f"{action.type} {action.target}".strip(),
+            MemoryType.SHORT_TERM,
+            timestamp=self.tick,
+            related_entities=[action.target] if action.target else [],
+        )
+        self.world.log_event({"type": action.type, "actor": actor_id, "target": action.target})
+        return ActionResult(accepted=True, actor_id=actor_id, action=action)
+
+    def _resolve_action(self, agent_id, action):
+        return self.submit_action(agent_id, action)
 
     def step(self):
-        """
-        Executes one clock cycle of the character simulation.
-        """
-        logger.info(f"--- Sim Tick {self.tick} Start ---")
-        
-        # 1. Local Observations: Broadcast recent events to NPCs sharing locations
         self._broadcast_local_observations()
-
-        # 2. Get Agent Action Requests
-        actions = {}
-        for agent_id, agent in self.agents.items():
-            world_state = self.world.get_world_state(agent_id)
-            world_state["current_time"] = self.tick
-            action = agent.act(world_state)
-            actions[agent_id] = action
-
-        # 3. Resolve Actions
-        for agent_id, action in actions.items():
-            self._resolve_action(agent_id, action)
-
-        # 4. Decay Emotions and consolidate short-term memories (Reflect)
+        proposals = {}
+        for key, agent in self.agents.items():
+            state = self.world.get_world_state(key)
+            state["current_time"] = self.tick
+            proposals[key] = agent.act(state)
+        for key, proposal in proposals.items():
+            try:
+                self.validate_action(key, proposal)
+            except ValueError:
+                proposal = Action(type="IDLE")
+            self.submit_action(key, proposal)
         for agent in self.agents.values():
             agent.reflect(self.tick)
-            agent.emotions.tick(ticks=1.0)
-
-        # Increment simulation clock
+            agent.emotions.tick()
         self.tick += 1
-        logger.info(f"--- Sim Tick finished. Now at tick {self.tick} ---")
 
     def _broadcast_local_observations(self):
-        """
-        Let agents at the same location observe each other's physical presence
-        and log entries from the prior tick.
-        """
-        for location in self.world.locations:
-            nearby_agents = self.world.get_agents_at(location)
-            if len(nearby_agents) <= 1:
-                continue
-
-            # Broadcast arrival and general actions
-            for observer_id in nearby_agents:
-                observer = self.agents[observer_id]
-                for observed_id in nearby_agents:
-                    if observer_id == observed_id:
-                        continue
-                    
-                    observed = self.agents[observed_id]
-                    last_act = observed.last_action
-                    
-                    # Notify observer about what the other NPC did in their vicinity
-                    if last_act.get("type") == "MOVE" and last_act.get("target") == location:
-                        observer.observe(
-                            description=f"I saw {observed.name} arrive at the {location}.",
-                            related_entities=[observed_id, location],
-                            timestamp=self.tick
-                        )
-                    elif last_act.get("type") == "TALK" and last_act.get("target") == observer_id:
-                        # Direct conversations are handled explicitly, but we note it in ST memory
-                        pass
-                    elif last_act.get("type") == "SEARCH":
-                        observer.observe(
-                            description=f"I noticed {observed.name} searching around the {location}.",
-                            related_entities=[observed_id, location],
-                            timestamp=self.tick
+        for key, observer in self.agents.items():
+            location = self.world.agent_placements[key]
+            for other_id in self.world.get_agents_at(location):
+                if other_id != key:
+                    other = self.agents[other_id]
+                    if other.last_action.get("type") == "MOVE":
+                        observer.memory.add_memory(
+                            f"{other.name} is at {location}.",
+                            MemoryType.SHORT_TERM,
+                            timestamp=self.tick,
+                            related_entities=[other_id],
                         )
 
-    def _resolve_action(self, agent_id: str, action: Dict[str, Any]):
-        agent = self.agents[agent_id]
-        act_type = action.get("type", "IDLE").upper()
-        target = action.get("target", "")
-        metadata = action.get("metadata", {})
-
-        if act_type == "MOVE":
-            success = self.world.move_agent(agent_id, target)
-            if success:
-                agent.observe(
-                    description=f"I arrived at the {target}.",
-                    related_entities=[target],
-                    timestamp=self.tick
-                )
-
-        elif act_type == "TALK":
-            # Check if target is a valid agent and in the same location
-            if target in self.agents:
-                speaker = agent
-                listener = self.agents[target]
-                
-                speaker_loc = self.world.agent_placements.get(speaker.id)
-                listener_loc = self.world.agent_placements.get(listener.id)
-                
-                if speaker_loc == listener_loc:
-                    self._resolve_conversation(speaker, listener)
-                else:
-                    logger.warning(f"{speaker.id} tried to talk to {target} but they are in different places ({speaker_loc} vs {listener_loc})")
-            else:
-                logger.warning(f"Talk target {target} not registered in simulation.")
-
-        elif act_type == "SEARCH":
-            loc = self.world.agent_placements.get(agent_id, "Marketplace")
-            clues = self.world.get_clues_at(loc)
-            found_any = False
-            
-            # Simple discovery calculation based on character suspicion/intelligence
-            for clue in clues:
-                if agent_id not in clue["found_by"]:
-                    # Roll success based on clue secrecy. 
-                    # If suspecting/fearful, they search harder
-                    suspicion = agent.emotions.get_state().get("suspicion", 0.1)
-                    search_roll = random.random() + (suspicion * 0.3)
-                    
-                    if search_roll > clue["secrecy"]:
-                        clue["found_by"].append(agent_id)
-                        agent.observe(
-                            description=f"I searched the {loc} and found a clue: {clue['name']}. ({clue['description']})",
-                            related_entities=[loc, clue["owner"]],
-                            timestamp=self.tick
-                        )
-                        found_any = True
-                        
-                        # Add clue finding event to world log
-                        self.world.log_event({
-                            "type": "CLUE_FOUND",
-                            "agent_id": agent_id,
-                            "location": loc,
-                            "clue_name": clue["name"],
-                            "description": f"{agent.name} found '{clue['name']}' at the {loc}."
-                        })
-                        break
-            
-            if not found_any:
-                agent.observe(
-                    description=f"I searched the {loc} but found nothing of interest.",
-                    related_entities=[loc],
-                    timestamp=self.tick
-                )
-
-        elif act_type == "ACCUSE":
-            if target in self.agents:
-                accuser = agent
-                accused = self.agents[target]
-                
-                is_killer = accused.metadata.get("is_killer", False)
-                self.world.log_event({
-                    "type": "ACCUSATION",
-                    "agent_id": agent_id,
-                    "target": target,
-                    "success": is_killer,
-                    "description": f"{accuser.name} publicly ACCUSED {accused.name} of the murder!"
-                })
-                
-                if is_killer:
-                    logger.info(f"SUCCESS! {accused.name} confessed to the crime under pressure!")
-                    accused.observe(
-                        description=f"I was accused by {accuser.name} and was forced to confess to the murder.",
-                        related_entities=[accuser.id],
-                        timestamp=self.tick
-                    )
-                    accused.emotions.update_batch({"fear": 0.5, "guilt": 0.5})
-                else:
-                    logger.info(f"FALSE ACCUSATION! {accused.name} is innocent. Social friction ensues.")
-                    # Innocents get angry, and trust in the accuser decays
-                    accused.emotions.update_emotion("anger", 0.4)
-                    accused.relationships.update_metric(accuser.id, "trust", -0.4)
-                    accused.relationships.update_metric(accuser.id, "friendship", -0.3)
-                    
-                    accuser.relationships.update_metric(accused.id, "trust", -0.2)
-                    accuser.observe(
-                        description=f"I accused {accused.name} but they maintained their innocence. I might have made a mistake.",
-                        related_entities=[target],
-                        timestamp=self.tick
-                    )
-
-        elif act_type == "IDLE":
-            agent.observe(
-                description="I spent some time waiting and observing the surroundings.",
-                timestamp=self.tick
+    def submit_event(self, event):
+        event = WorldEvent.model_validate(event)
+        definition = self.world.definition.events.get(event.type)
+        if definition is None:
+            raise ValueError("event is not defined")
+        if len(set(event.targets)) != len(event.targets) or any(
+            t not in self.agents for t in event.targets
+        ):
+            raise ValueError("invalid event targets")
+        if event.source is not None and event.source not in self.agents:
+            raise ValueError("unknown event source")
+        if definition.relationships and event.source is None:
+            raise ValueError("relationship event requires source")
+        # All references are checked before any effect is applied.
+        for key in event.targets:
+            agent = self.agents[key]
+            effects = {
+                k: max(-1, min(1, v * event.severity)) for k, v in definition.emotions.items()
+            }
+            agent.memory.add_memory(
+                event.description,
+                MemoryType.EPISODIC,
+                emotional_impact=effects,
+                timestamp=self.tick,
+                related_entities=[event.source] if event.source else [],
             )
-
-    def _resolve_conversation(self, speaker: Character, listener: Character):
-        """
-        Executes a dialogue tick between two characters, sharing rumors and checking secrets.
-        """
-        logger.info(f"Conversation: {speaker.name} -> {listener.name}")
-        
-        # 1. Share Rumors (Gossip)
-        speaker_rumors = speaker.rumors.get_rumors_to_share()
-        shared_rumor = None
-        
-        if speaker_rumors:
-            # Pick a rumor to share (prefer the most recent or important)
-            chosen_raw = random.choice(speaker_rumors)
-            
-            # Mutate rumor based on speaker traits
-            honesty = speaker.personality.get("honesty", 0.5)
-            suspicion = speaker.emotions.get_state().get("suspicion", 0.1)
-            mutated = chosen_raw.mutate(speaker_honesty=honesty, speaker_suspicion=suspicion)
-            
-            # Speaker tells B
-            trust_level = listener.relationships.get_relationship(speaker.id).get("trust", 0.0)
-            accepted = listener.rumors.hear_rumor(mutated, speaker.id, trust_level)
-            
-            if accepted:
-                shared_rumor = mutated
-                listener.observe(
-                    description=f"{speaker.name} told me a rumor: '{mutated.content}'",
-                    related_entities=[speaker.id, mutated.about_agent_id],
-                    timestamp=self.tick
+            agent.emotions.update_batch(effects)
+            if event.source and event.source != key:
+                agent.relationships.update_batch(
+                    event.source,
+                    {k: v * event.severity for k, v in definition.relationships.items()},
                 )
-                
-                # Tiny trust bump for sharing news
-                listener.relationships.update_metric(speaker.id, "trust", 0.02)
-                listener.relationships.update_metric(speaker.id, "friendship", 0.02)
+        self.world.log_event({"type": event.type, "targets": event.targets})
 
-        # 2. Check Secret Sharing
-        # A) Speaker sharing their own secrets with B
-        speaker_secrets = speaker.memory.get_secrets()
-        shared_secret = None
-        for secret in speaker_secrets:
-            # Check if secret subject is the speaker themselves
-            exposed_to = secret.metadata.get("exposed_to", [])
-            if listener.id in exposed_to:
-                continue
+    def _share_secret(self, speaker, listener, secret, subject):
+        original = secret.metadata.get("original_secret_id", secret.id)
+        if listener.id in secret.metadata.get("exposed_to", []):
+            return False
+        known = any(
+            m.id == original or m.metadata.get("original_secret_id") == original
+            for m in listener.memory.get_secrets()
+        )
+        if known:
+            return False
+        meta = dict(secret.metadata)
+        meta["exposed_to"] = [*meta.get("exposed_to", []), listener.id]
+        with speaker.vector_store.transaction():
+            listener.memory.add_memory(
+                secret.content,
+                MemoryType.SECRET,
+                importance=secret.importance,
+                timestamp=self.tick,
+                related_entities=[subject, speaker.id],
+                metadata={
+                    "subject": subject,
+                    "original_secret_id": original,
+                    "secrecy_level": meta.get("secrecy_level", 0.5),
+                    "expose_penalty": meta.get("expose_penalty", 0.5),
+                    "exposed_to": [],
+                },
+            )
+            speaker.vector_store.update_metadata(secret.id, speaker.id, meta)
+        return True
 
-            trust = speaker.relationships.get_relationship(listener.id).get("trust", 0.0)
-            friendship = speaker.relationships.get_relationship(listener.id).get("friendship", 0.0)
-            emotions = speaker.emotions.get_state()
-
-            if SecretSystem.should_reveal_own_secret(secret, listener.id, trust, friendship, emotions):
-                # Reveal secret!
-                exposed_to.append(listener.id)
-                secret.metadata["exposed_to"] = exposed_to
-                
-                # B learns the secret
+    def _resolve_conversation(self, speaker, listener):
+        # This compatibility hook still enforces identity/proximity before applying effects.
+        self.validate_action(speaker.id, Action(type="TALK", target=listener.id))
+        rumors = speaker.rumors.get_rumors_to_share()
+        if rumors:
+            chosen = self.rng.choice(rumors)
+            rumor = chosen.mutate(
+                speaker.personality.get("honesty", 0.5),
+                speaker.emotions.get_state().get("suspicion", 0.1),
+                rng=self.rng,
+            )
+            trust = listener.relationships.get_relationship(speaker.id)["trust"]
+            if listener.rumors.hear_rumor(rumor, speaker.id, trust, rng=self.rng):
                 listener.memory.add_memory(
-                    content=f"{speaker.name} confided a secret in me: {secret.content}",
-                    memory_type=secret.memory_type, # Keep as secret type in B's memory
-                    importance=secret.importance,
+                    f"{speaker.name} said: {rumor.content}",
+                    MemoryType.SOCIAL,
                     timestamp=self.tick,
                     related_entities=[speaker.id],
-                    metadata={"subject": speaker.id, "original_secret_id": secret.id}
                 )
-                
-                # B's relationship to A increases due to vulnerability
-                listener.relationships.process_social_event(speaker.id, "shared_secret", severity=1.0)
-                speaker.relationships.update_metric(listener.id, "trust", 0.1)  # A trusts B more too
-                
-                shared_secret = secret.content
+        for secret in speaker.memory.get_secrets():
+            subject = secret.metadata.get("subject", speaker.id)
+            if subject == speaker.id:
+                relation = speaker.relationships.get_relationship(listener.id)
+                allowed = SecretSystem.should_reveal_own_secret(
+                    secret,
+                    listener.id,
+                    relation["trust"],
+                    relation["friendship"],
+                    speaker.emotions.get_state(),
+                )
+            else:
+                allowed = subject != listener.id and SecretSystem.should_expose_others_secret(
+                    secret,
+                    subject,
+                    listener.id,
+                    speaker.relationships.get_relationship(subject),
+                    speaker.relationships.get_relationship(listener.id),
+                )
+            if allowed and self._share_secret(speaker, listener, secret, subject):
+                listener.relationships.process_social_event(speaker.id, "shared_secret")
                 break
-
-        # B) Speaker exposing SOMEONE ELSE's secret to B
-        # Let's say Speaker knows a secret about Agent C, and evaluates if they should expose it to B
-        if not shared_secret:  # Only expose one major thing per chat
-            all_memories = speaker.memory.query_memories("confided a secret", k=50)
-            other_secrets = [m for m in all_memories if m.metadata.get("subject") and m.metadata.get("subject") != speaker.id]
-            
-            for secret in other_secrets:
-                subject_id = secret.metadata["subject"]
-                if subject_id == listener.id:
-                    continue  # Don't expose their own secret back to them
-
-                # Check if listener already knows this secret
-                original_secret_id = secret.metadata.get("original_secret_id")
-                # Evaluate should expose
-                rel_with_subject = speaker.relationships.get_relationship(subject_id)
-                rel_with_listener = speaker.relationships.get_relationship(listener.id)
-                
-                if SecretSystem.should_expose_others_secret(secret, subject_id, listener.id, rel_with_subject, rel_with_listener):
-                    # Expose!
-                    listener.observe(
-                        description=f"{speaker.name} whispered a secret about {self.agents[subject_id].name}: {secret.content}",
-                        related_entities=[speaker.id, subject_id],
-                        timestamp=self.tick
-                    )
-                    
-                    # Social friction
-                    # Listener's trust in Subject drops
-                    listener.relationships.update_metric(subject_id, "trust", -0.25)
-                    listener.relationships.update_metric(subject_id, "friendship", -0.15)
-                    
-                    # Log event
-                    self.world.log_event({
-                        "type": "SECRET_EXPOSED",
-                        "speaker": speaker.id,
-                        "listener": listener.id,
-                        "subject": subject_id,
-                        "description": f"{speaker.name} exposed {self.agents[subject_id].name}'s secret to {listener.name}!"
-                    })
-                    break
-
-        # Log conversation event
-        desc = f"{speaker.name} spoke with {listener.name}."
-        if shared_rumor:
-            desc += f" Shared rumor: '{shared_rumor.content}'."
-        if shared_secret:
-            desc += " Shared a deep personal secret."
-            
-        self.world.log_event({
-            "type": "TALK",
-            "speaker": speaker.id,
-            "listener": listener.id,
-            "description": desc
-        })
-        
-        # Let speaker observe that they had a chat
-        speaker.observe(
-            description=f"I had a conversation with {listener.name}.",
+        speaker.relationships.process_social_event(listener.id, "cooperated")
+        listener.relationships.process_social_event(speaker.id, "cooperated")
+        speaker.memory.add_memory(
+            f"I spoke with {listener.name}.",
+            MemoryType.SOCIAL,
+            timestamp=self.tick,
             related_entities=[listener.id],
-            timestamp=self.tick
+        )
+        listener.memory.add_memory(
+            f"I spoke with {speaker.name}.",
+            MemoryType.SOCIAL,
+            timestamp=self.tick,
+            related_entities=[speaker.id],
+        )
+
+    def public_view(self):
+        return WorldView(
+            id=self.world.id,
+            name=self.world.definition.name,
+            tick=self.tick,
+            revision=self.revision,
+            locations=self.world.locations,
+            objects=list(self.world.objects.values()),
+            characters=[
+                CharacterView(
+                    id=a.id,
+                    name=a.name,
+                    role=str(a.metadata.get("role", "Character")),
+                    location=self.world.agent_placements[a.id],
+                    position=self.world.positions[a.id],
+                    emotions=a.emotions.get_state(),
+                )
+                for a in self.agents.values()
+            ],
         )
