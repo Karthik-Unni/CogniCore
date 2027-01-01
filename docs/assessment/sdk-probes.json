@@ -1,0 +1,8 @@
+{
+  "empty_goals": "IndexError",
+  "cache_after_consolidation": 0,
+  "cache_after_reopening": 1,
+  "persisted_secret_exposed_to": [],
+  "duplicate_secret_copies": 2,
+  "in_memory_store": "OperationalError: no such table: memories"
+}

@@ -1,0 +1,20 @@
+{
+  "python": "C:\\Users\\kanna\\AppData\\Local\\Programs\\Python\\Python310\\python.EXE",
+  "py": "C:\\Users\\kanna\\AppData\\Local\\Programs\\Python\\Launcher\\py.EXE",
+  "node": "C:\\Program Files\\nodejs\\node.EXE",
+  "npm": "C:\\Program Files\\nodejs\\npm.CMD",
+  "git": "C:\\Program Files\\Git\\cmd\\git.EXE",
+  "uv": "C:\\Users\\kanna\\AppData\\Local\\Programs\\Python\\Python310\\Scripts\\uv.EXE",
+  "code": "C:\\Users\\kanna\\AppData\\Local\\Programs\\Microsoft VS Code\\bin\\code.CMD",
+  "gh": null,
+  "docker": null,
+  "blender": null,
+  "ffmpeg": null,
+  "magick": null,
+  "gltf-transform": null,
+  "gltfpack": null,
+  "ktx": null,
+  "toktx": null,
+  "basisu": null,
+  "tsc": null
+}

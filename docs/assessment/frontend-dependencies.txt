@@ -1,0 +1,15 @@
+frontend@0.0.0 C:\Users\kanna\Downloads\CogniCore\demo\frontend
+├── @eslint/js@10.0.1
+├── @types/react-dom@19.2.3
+├── @types/react@19.2.17
+├── @vitejs/plugin-react@6.0.2
+├── eslint-plugin-react-hooks@7.1.1
+├── eslint-plugin-react-refresh@0.5.3
+├── eslint@10.5.0
+├── globals@17.6.0
+├── lucide-react@1.18.0
+├── react-dom@19.2.7
+├── react@19.2.7
+├── three@0.184.0
+└── vite@8.0.16
+

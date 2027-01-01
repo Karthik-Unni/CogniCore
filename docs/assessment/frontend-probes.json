@@ -1,0 +1,3 @@
+{
+  "first_generic_culprit_dialogue": "TypeError: npc.emotions.update is not a function"
+}

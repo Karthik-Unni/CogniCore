@@ -1,0 +1,212 @@
+[
+  {
+    "path": ".gitignore",
+    "bytes": 344,
+    "lines": 36
+  },
+  {
+    "path": "README.md",
+    "bytes": 16418,
+    "lines": 294
+  },
+  {
+    "path": "cognicore/__init__.py",
+    "bytes": 629,
+    "lines": 21
+  },
+  {
+    "path": "cognicore/agents/__init__.py",
+    "bytes": 73,
+    "lines": 3
+  },
+  {
+    "path": "cognicore/agents/agent.py",
+    "bytes": 7667,
+    "lines": 161
+  },
+  {
+    "path": "cognicore/emotions/__init__.py",
+    "bytes": 84,
+    "lines": 3
+  },
+  {
+    "path": "cognicore/emotions/engine.py",
+    "bytes": 4610,
+    "lines": 113
+  },
+  {
+    "path": "cognicore/goals/__init__.py",
+    "bytes": 67,
+    "lines": 3
+  },
+  {
+    "path": "cognicore/goals/goal_types.py",
+    "bytes": 2432,
+    "lines": 55
+  },
+  {
+    "path": "cognicore/llm/__init__.py",
+    "bytes": 71,
+    "lines": 3
+  },
+  {
+    "path": "cognicore/llm/client.py",
+    "bytes": 10259,
+    "lines": 227
+  },
+  {
+    "path": "cognicore/memory/__init__.py",
+    "bytes": 169,
+    "lines": 4
+  },
+  {
+    "path": "cognicore/memory/manager.py",
+    "bytes": 8659,
+    "lines": 205
+  },
+  {
+    "path": "cognicore/memory/memory_types.py",
+    "bytes": 1030,
+    "lines": 29
+  },
+  {
+    "path": "cognicore/planning/__init__.py",
+    "bytes": 73,
+    "lines": 3
+  },
+  {
+    "path": "cognicore/planning/planner.py",
+    "bytes": 12512,
+    "lines": 258
+  },
+  {
+    "path": "cognicore/rag/__init__.py",
+    "bytes": 93,
+    "lines": 3
+  },
+  {
+    "path": "cognicore/rag/vector_store.py",
+    "bytes": 8512,
+    "lines": 226
+  },
+  {
+    "path": "cognicore/relationships/__init__.py",
+    "bytes": 102,
+    "lines": 3
+  },
+  {
+    "path": "cognicore/relationships/manager.py",
+    "bytes": 4545,
+    "lines": 106
+  },
+  {
+    "path": "cognicore/rumors/__init__.py",
+    "bytes": 102,
+    "lines": 3
+  },
+  {
+    "path": "cognicore/rumors/rumor_system.py",
+    "bytes": 4823,
+    "lines": 120
+  },
+  {
+    "path": "cognicore/secrets/__init__.py",
+    "bytes": 88,
+    "lines": 3
+  },
+  {
+    "path": "cognicore/secrets/secret_system.py",
+    "bytes": 3266,
+    "lines": 71
+  },
+  {
+    "path": "cognicore/simulation/__init__.py",
+    "bytes": 110,
+    "lines": 3
+  },
+  {
+    "path": "cognicore/simulation/orchestrator.py",
+    "bytes": 15782,
+    "lines": 334
+  },
+  {
+    "path": "cognicore/social_graph/__init__.py",
+    "bytes": 83,
+    "lines": 3
+  },
+  {
+    "path": "cognicore/social_graph/graph.py",
+    "bytes": 2591,
+    "lines": 66
+  },
+  {
+    "path": "cognicore/world/__init__.py",
+    "bytes": 70,
+    "lines": 3
+  },
+  {
+    "path": "cognicore/world/environment.py",
+    "bytes": 3893,
+    "lines": 94
+  },
+  {
+    "path": "demo/frontend/.gitignore",
+    "bytes": 277,
+    "lines": 24
+  },
+  {
+    "path": "demo/frontend/README.md",
+    "bytes": 2876,
+    "lines": 54
+  },
+  {
+    "path": "demo/frontend/eslint.config.js",
+    "bytes": 589,
+    "lines": 21
+  },
+  {
+    "path": "demo/frontend/index.html",
+    "bytes": 87020,
+    "lines": 2446
+  },
+  {
+    "path": "demo/frontend/package-lock.json",
+    "bytes": 88094,
+    "lines": 2481
+  },
+  {
+    "path": "demo/frontend/package.json",
+    "bytes": 690,
+    "lines": 29
+  },
+  {
+    "path": "demo/frontend/public/favicon.svg",
+    "bytes": 9522,
+    "lines": 1
+  },
+  {
+    "path": "demo/frontend/public/icons.svg",
+    "bytes": 5055,
+    "lines": 24
+  },
+  {
+    "path": "demo/frontend/vite.config.js",
+    "bytes": 182,
+    "lines": 8
+  },
+  {
+    "path": "pyproject.toml",
+    "bytes": 827,
+    "lines": 34
+  },
+  {
+    "path": "requirements.txt",
+    "bytes": 144,
+    "lines": 8
+  },
+  {
+    "path": "tests/test_cognicore.py",
+    "bytes": 7517,
+    "lines": 192
+  }
+]
