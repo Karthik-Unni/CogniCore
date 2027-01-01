@@ -1,0 +1,4 @@
+include LICENSE requirements-phase2.lock
+include docs/BACKEND.md docs/MIGRATION_0_2.md docs/PHASE2_REPORT.md
+recursive-include examples *.py
+recursive-include docs/api *.json
