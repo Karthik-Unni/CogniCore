@@ -1,0 +1,9 @@
+{
+  "workload": "16 idle NPCs, 30 sequential persisted single-tick mutations; not a load/capacity test",
+  "median_ms": 53.82,
+  "max_ms": 72.21,
+  "snapshot_bytes": 199688,
+  "memories": 576,
+  "platform": "Windows / Python 3.13.9",
+  "ticks": 30
+}

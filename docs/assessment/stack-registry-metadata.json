@@ -1,0 +1,129 @@
+[
+  {
+    "name": "three",
+    "version": "0.188.0",
+    "peerDependencies": null,
+    "engines": null,
+    "license": "MIT"
+  },
+  {
+    "name": "react",
+    "version": "19.3.1",
+    "peerDependencies": null,
+    "engines": {
+      "node": ">=0.10.0"
+    },
+    "license": "MIT"
+  },
+  {
+    "name": "@react-three/fiber",
+    "version": "9.8.2",
+    "peerDependencies": {
+      "expo": ">=43.0",
+      "react": ">=19 <19.4",
+      "three": ">=0.156",
+      "expo-gl": ">=11.0",
+      "react-dom": ">=19 <19.4",
+      "expo-asset": ">=8.4",
+      "react-native": ">=0.78",
+      "expo-file-system": ">=11.0"
+    },
+    "engines": null,
+    "license": "MIT"
+  },
+  {
+    "name": "@react-three/drei",
+    "version": "10.7.9",
+    "peerDependencies": {
+      "react": "^19",
+      "three": ">=0.159",
+      "react-dom": "^19",
+      "@react-three/fiber": "^9.0.0"
+    },
+    "engines": null,
+    "license": "MIT"
+  },
+  {
+    "name": "@react-three/rapier",
+    "version": "2.2.0",
+    "peerDependencies": {
+      "react": "^19",
+      "three": ">=0.159.0",
+      "@react-three/fiber": "^9.0.4"
+    },
+    "engines": null,
+    "license": null
+  },
+  {
+    "name": "@react-three/postprocessing",
+    "version": "3.2.4",
+    "peerDependencies": {
+      "react": "^19.0.0",
+      "three": ">= 0.156.0",
+      "postprocessing": "^6.36.0",
+      "@react-three/fiber": ">=9.7.0"
+    },
+    "engines": null,
+    "license": "MIT"
+  },
+  {
+    "name": "postprocessing",
+    "version": "6.39.6",
+    "peerDependencies": {
+      "three": ">= 0.168.0 < 0.188.0"
+    },
+    "engines": null,
+    "license": "Zlib"
+  },
+  {
+    "name": "gsap",
+    "version": "3.15.1",
+    "peerDependencies": null,
+    "engines": null,
+    "license": "Standard 'no charge' license: https://gsap.com/standard-license."
+  },
+  {
+    "name": "zustand",
+    "version": "5.1.1",
+    "peerDependencies": {
+      "immer": ">=9.0.6",
+      "react": ">=18.0.0",
+      "@types/react": ">=18.0.0",
+      "use-sync-external-store": ">=1.2.0"
+    },
+    "engines": {
+      "node": ">=12.20.0"
+    },
+    "license": "MIT"
+  },
+  {
+    "name": "three-mesh-bvh",
+    "version": "0.10.1",
+    "peerDependencies": {
+      "three": ">= 0.159.0"
+    },
+    "engines": null,
+    "license": "MIT"
+  },
+  {
+    "name": "@gltf-transform/cli",
+    "version": "4.5.1",
+    "peerDependencies": null,
+    "engines": {
+      "node": ">=20"
+    },
+    "license": "MIT"
+  },
+  {
+    "name": "r3f-perf",
+    "version": "7.2.3",
+    "peerDependencies": {
+      "react": ">=18.0",
+      "three": ">=0.133",
+      "react-dom": ">=18.0",
+      "@react-three/fiber": ">=8.0"
+    },
+    "engines": null,
+    "license": "MIT"
+  }
+]

@@ -6,7 +6,17 @@ __pycache__/
 .ipynb_checkpoints
 .pytest_cache/
 .tox/
+*.egg-info/
 .venv
+.venv-phase2/
+.env
+.env.*
+!.env.example
+.data/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
 venv/
 ENV/
 env/
@@ -21,6 +31,9 @@ dist-ssr/
 # Databases & local data
 *.db
 *.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
 .chroma/
 .qdrant/
 *.log

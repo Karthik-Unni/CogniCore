@@ -1,34 +1,44 @@
 import logging
-from typing import Dict, Any, List, Optional, Tuple
+from copy import deepcopy
+from typing import Any, Dict, List, Optional
+
+from cognicore.emotions.engine import EmotionEngine
+from cognicore.goals.goal_types import Goal
 from cognicore.llm.client import LLMClient
-from cognicore.rag.vector_store import SQLiteVectorStore
 from cognicore.memory.manager import MemoryManager
 from cognicore.memory.memory_types import MemoryType
-from cognicore.emotions.engine import EmotionEngine
-from cognicore.relationships.manager import RelationshipManager
-from cognicore.goals.goal_types import Goal
 from cognicore.planning.planner import Planner
-from cognicore.rumors.rumor_system import RumorTracker, Rumor
+from cognicore.rag.vector_store import SQLiteVectorStore
+from cognicore.relationships.manager import RelationshipManager
+from cognicore.rumors.rumor_system import RumorTracker
 
 logger = logging.getLogger("cognicore.agents")
+
 
 class Character:
     """
     Main Character Intelligence class. Represents an autonomous NPC agent.
     """
-    def __init__(self, agent_id: str, name: str, personality: Dict[str, float],
-                 goals: List[Goal], vector_store: SQLiteVectorStore, 
-                 llm_client: Optional[LLMClient] = None,
-                 relationship_baselines: Optional[Dict[str, Dict[str, float]]] = None,
-                 metadata: Optional[Dict[str, Any]] = None):
+
+    def __init__(
+        self,
+        agent_id: str,
+        name: str,
+        personality: Dict[str, float],
+        goals: List[Goal],
+        vector_store: SQLiteVectorStore,
+        llm_client: Optional[LLMClient] = None,
+        relationship_baselines: Optional[Dict[str, Dict[str, float]]] = None,
+        metadata: Optional[Dict[str, Any]] = None,
+    ):
         self.id = agent_id
         self.name = name
-        self.personality = personality  # e.g., {"greed": 0.9, "honesty": 0.2, "aggression": 0.5}
-        self.goals = goals
+        self.personality = deepcopy(personality)
+        self.goals = deepcopy(goals)
         self.vector_store = vector_store
         self.llm_client = llm_client
-        self.metadata = metadata or {}
-        
+        self.metadata = deepcopy(metadata or {})
+
         # Initialize sub-systems
         # Derive custom emotional baselines and decay rates from personality
         custom_baselines = {
@@ -37,18 +47,18 @@ class Character:
             "suspicion": round(0.1 + 0.3 * (1.0 - personality.get("honesty", 0.5)), 3),
             "happiness": round(0.5 - 0.2 * personality.get("greed", 0.5), 3),
             "trust": round(0.6 - 0.3 * (1.0 - personality.get("honesty", 0.5)), 3),
-            "guilt": 0.25 if self.metadata.get("is_killer", False) else 0.0,
-            "confidence": round(0.3 + 0.4 * personality.get("aggression", 0.5), 3)
+            "guilt": 0.0,
+            "confidence": round(0.3 + 0.4 * personality.get("aggression", 0.5), 3),
         }
-        
+
         custom_decay_rates = {
             "anger": round(0.08 + 0.04 * (1.0 - personality.get("aggression", 0.5)), 3),
             "fear": round(0.06 + 0.04 * personality.get("aggression", 0.5), 3),
             "suspicion": round(0.015 + 0.01 * personality.get("honesty", 0.5), 3),
             "happiness": round(0.04 + 0.02 * personality.get("greed", 0.5), 3),
             "trust": round(0.008 + 0.004 * (1.0 - personality.get("honesty", 0.5)), 3),
-            "guilt": 0.002 if self.metadata.get("is_killer", False) else 0.005,
-            "confidence": round(0.015 + 0.01 * (1.0 - personality.get("aggression", 0.5)), 3)
+            "guilt": 0.005,
+            "confidence": round(0.015 + 0.01 * (1.0 - personality.get("aggression", 0.5)), 3),
         }
         self.emotions = EmotionEngine(baselines=custom_baselines, decay_rates=custom_decay_rates)
         self.relationships = RelationshipManager(agent_id, relationship_baselines)
@@ -68,34 +78,49 @@ class Character:
         return {
             "id": self.id,
             "name": self.name,
-            "role": self.metadata.get("role", "Villager"),
+            "role": self.metadata.get("role", "Character"),
             "is_killer": self.metadata.get("is_killer", False),
-            "personality": self.personality,
+            "personality": deepcopy(self.personality),
             "emotions": self.emotions.get_state(),
             "relationships": self.relationships.get_all_relationships(),
-            "goals": [{"id": g.id, "description": g.description, "priority": g.current_priority} for g in self.goals],
+            "goals": [
+                {"id": g.id, "description": g.description, "priority": g.current_priority}
+                for g in self.goals
+            ],
             "known_rumors": [r.model_dump() for r in self.rumors.get_rumors_to_share()],
             "secrets": [s.model_dump() for s in self.memory.get_secrets()],
             "last_reasoning": self.last_reasoning,
-            "last_plan": self.last_plan,
-            "last_action": self.last_action
+            "last_plan": deepcopy(self.last_plan),
+            "last_action": deepcopy(self.last_action),
         }
 
-    def observe(self, description: str, emotional_weight: float = 1.0, 
-                related_entities: Optional[List[str]] = None, timestamp: float = 0.0):
+    def observe(
+        self,
+        description: str,
+        emotional_weight: float = 1.0,
+        related_entities: Optional[List[str]] = None,
+        timestamp: float = 0.0,
+    ):
         """
         Observe an event in the world. Records memory and updates emotional state.
         """
         related = related_entities or []
-        
+
         # Determine emotional impact of the observation
         # For simplicity, we calculate a standard valence update or look for trigger terms
         emotions_update = {
-            "anger": 0.0, "fear": 0.0, "suspicion": 0.0, 
-            "happiness": 0.0, "trust": 0.0, "guilt": 0.0, "confidence": 0.0
+            "anger": 0.0,
+            "fear": 0.0,
+            "suspicion": 0.0,
+            "happiness": 0.0,
+            "trust": 0.0,
+            "guilt": 0.0,
+            "confidence": 0.0,
         }
-        
+
         desc_lower = description.lower()
+        if not 0 <= emotional_weight <= 2:
+            raise ValueError("emotional_weight must be between 0 and 2")
         if "murder" in desc_lower or "dead" in desc_lower or "body" in desc_lower:
             emotions_update["fear"] = 0.4 * emotional_weight
             emotions_update["suspicion"] = 0.3 * emotional_weight
@@ -111,12 +136,12 @@ class Character:
         self.memory.add_memory(
             content=description,
             memory_type=MemoryType.SHORT_TERM,
-            importance=int(3 * emotional_weight),
+            importance=max(1, min(10, int(3 * emotional_weight))),
             emotional_impact=emotions_update,
             timestamp=timestamp,
-            related_entities=related
+            related_entities=related,
         )
-        
+
         # Apply emotional changes
         self.emotions.update_batch(emotions_update)
 
@@ -130,16 +155,17 @@ class Character:
             goal.evaluate_priority(world_state, agent_snap)
 
         # 2. Retrieve relevant memories based on active goal
-        top_goal = sorted(self.goals, key=lambda g: g.current_priority, reverse=True)[0]
-        memories = self.memory.query_memories(top_goal.description, k=4)
+        active = [g for g in self.goals if not g.is_completed]
+        top_goal = max(active, key=lambda g: g.current_priority) if active else None
+        memories = self.memory.query_memories(top_goal.description, k=4) if top_goal else []
 
         # 3. Create plan
         reasoning, plan_steps, action = self.planner.plan(
             agent_id=self.id,
             agent_state=agent_snap,
-            active_goals=self.goals,
+            active_goals=active,
             relevant_memories=memories,
-            world_state=world_state
+            world_state=world_state,
         )
 
         # Save plans
@@ -157,5 +183,3 @@ class Character:
         if len(self.memory.get_short_term_memories()) >= 5:
             logger.info(f"Agent {self.id} is reflecting on past events.")
             self.memory.consolidate_memories(self.llm_client, timestamp)
-            # Decays emotions slightly on reflection
-            self.emotions.tick(ticks=1.0)

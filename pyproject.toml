@@ -1,10 +1,11 @@
 [build-system]
-requires = ["setuptools>=61.0.0"]
+requires = ["setuptools>=77.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "cognicore-sdk"
-version = "0.1.1"
+version = "0.2.0"
+license = "MIT"
 description = "A reusable Character Intelligence Framework and SDK for autonomous agents and game NPCs"
 readme = "README.md"
 authors = [
@@ -15,20 +16,33 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "requests>=2.28.0",
-    "pydantic>=2.0.0",
+    "requests>=2.32.4,<3",
+    "pydantic>=2.11,<3",
 ]
 requires-python = ">=3.10"
 
 [project.optional-dependencies]
 openai = ["openai>=1.0.0"]
-gemini = ["google-generativeai>=0.3.0"]
+gemini = ["google-genai>=1.0,<4"]
 anthropic = ["anthropic>=0.5.0"]
 all = [
     "openai>=1.0.0",
-    "google-generativeai>=0.3.0",
+    "google-genai>=1.0,<4",
     "anthropic>=0.5.0"
 ]
+backend = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1", "websockets>=15,<17"]
+dev = ["pytest>=9.1,<9.2", "httpx>=0.28,<1", "ruff>=0.11", "pip-audit>=2.9", "build>=1.2", "pytest-cov>=6"]
 
 [tool.setuptools.packages.find]
 include = ["cognicore*"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+include = ["cognicore/**/*.py", "tests/**/*.py", "examples/**/*.py"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

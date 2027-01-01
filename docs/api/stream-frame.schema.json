@@ -1,0 +1,273 @@
+{
+  "$defs": {
+    "CharacterView": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Location"
+        },
+        "position": {
+          "$ref": "#/$defs/Position"
+        },
+        "emotions": {
+          "additionalProperties": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "anger",
+              "fear",
+              "suspicion",
+              "happiness",
+              "trust",
+              "guilt",
+              "confidence"
+            ]
+          },
+          "title": "Emotions",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "role",
+        "location",
+        "position",
+        "emotions"
+      ],
+      "title": "CharacterView",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "Position": {
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "default": 0,
+          "maximum": 1000000.0,
+          "minimum": -1000000.0,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "default": 0,
+          "maximum": 1000000.0,
+          "minimum": -1000000.0,
+          "title": "Y",
+          "type": "number"
+        },
+        "z": {
+          "default": 0,
+          "maximum": 1000000.0,
+          "minimum": -1000000.0,
+          "title": "Z",
+          "type": "number"
+        }
+      },
+      "title": "Position",
+      "type": "object"
+    },
+    "Update": {
+      "additionalProperties": false,
+      "properties": {
+        "protocol_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Protocol Version",
+          "type": "integer"
+        },
+        "world_id": {
+          "title": "World Id",
+          "type": "string"
+        },
+        "sequence": {
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/WorldView"
+        }
+      },
+      "required": [
+        "world_id",
+        "sequence",
+        "type",
+        "state"
+      ],
+      "title": "Update",
+      "type": "object"
+    },
+    "WorldObject": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "location": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Location",
+          "type": "string"
+        },
+        "position": {
+          "$ref": "#/$defs/Position"
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "maxProperties": 32,
+          "title": "Properties"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "location"
+      ],
+      "title": "WorldObject",
+      "type": "object"
+    },
+    "WorldView": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "tick": {
+          "title": "Tick",
+          "type": "integer"
+        },
+        "revision": {
+          "title": "Revision",
+          "type": "integer"
+        },
+        "locations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Locations",
+          "type": "array"
+        },
+        "characters": {
+          "items": {
+            "$ref": "#/$defs/CharacterView"
+          },
+          "title": "Characters",
+          "type": "array"
+        },
+        "objects": {
+          "items": {
+            "$ref": "#/$defs/WorldObject"
+          },
+          "title": "Objects",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "tick",
+        "revision",
+        "locations",
+        "characters",
+        "objects"
+      ],
+      "title": "WorldView",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "protocol_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Protocol Version",
+      "type": "integer"
+    },
+    "type": {
+      "enum": [
+        "snapshot",
+        "update",
+        "resync",
+        "ready",
+        "pong"
+      ],
+      "title": "Type",
+      "type": "string"
+    },
+    "sequence": {
+      "title": "Sequence",
+      "type": "integer"
+    },
+    "state": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WorldView"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "update": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Update"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "type",
+    "sequence"
+  ],
+  "title": "StreamFrame",
+  "type": "object"
+}

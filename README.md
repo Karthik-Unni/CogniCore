@@ -15,6 +15,12 @@
 
 ---
 
+## CogniCore 2.0 development: backend foundation
+
+The current branch contains SDK **0.2.0 (unreleased)** and an authenticated FastAPI backend with complete world persistence, isolated simulations, validated commands and recoverable WebSocket updates. Start with the [backend guide](docs/BACKEND.md), [API example](examples/backend_demo.py), [migration notes](docs/MIGRATION_0_2.md) and [verification report](docs/PHASE2_REPORT.md). The original browser demo remains a legacy prototype; it does not use this backend yet and is not suitable for public deployment.
+
+---
+
 ## What is CogniCore?
 
 Most "AI NPC" demos are a chat window wired to an LLM — send a prompt, get a reply, forget everything when the session ends.
@@ -24,7 +30,7 @@ Most "AI NPC" demos are a chat window wired to an LLM — send a prompt, get a r
 ### Core philosophy: predictable rules, unpredictable stories
 
 - **Predictable rules** — emotions decay on a tick-based clock toward a baseline, memories are retrieved by similarity search, rumors mutate based on the speaker's honesty and suspicion, relationships shift by fixed weights per social event.
-- **Unpredictable stories** — because those rules interact across many characters and many ticks, no two simulation runs play out the same way. Nobody scripts who turns on whom; the simulation works it out.
+- **Emergent stories** — rules interact across characters and ticks. World-owned seeded randomness makes gameplay choices reproducible, and its state survives restart.
 
 ---
 
@@ -61,7 +67,7 @@ print(companion.emotions.get_state())
 ```
 
 ### 2. A small social sim where gossip spreads and mutates
-Register a handful of `Character`s with a shared `SQLiteVectorStore`, seed one of them with a `Rumor`, and call `orchestrator._resolve_conversation(speaker, listener)` (or just run `orchestrator.step()` repeatedly with characters placed in the same `World` location) to watch the story warp as it passes between agents with different honesty levels.
+Register characters with a shared `SQLiteVectorStore`, seed a `Rumor`, then call `orchestrator.submit_action(speaker.id, {"type": "TALK", "target": listener.id})` while they share a location. For autonomous conversations, configure TALK actions on active goals and advance ticks. Empty goals select IDLE. See the backend example for a complete persistent world.
 
 ### 3. Drive characters with an LLM instead of rules
 Pass any `LLMClient` with a non-mock provider into `Character`, and the planner automatically switches from rule-based logic to LLM-assisted reasoning over personality, emotions, relationships, and retrieved memories.

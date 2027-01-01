@@ -1,19 +1,24 @@
 import logging
-from typing import Dict, Any, Optional
+from copy import deepcopy
+from typing import Dict, Optional
 
 logger = logging.getLogger("cognicore.relationships")
+
 
 class RelationshipManager:
     """
     Manages an agent's subjective relationships with other agents in the simulation.
     Stores metrics: trust, respect, fear, friendship, rivalry, loyalty (normalized -1.0 to 1.0).
     """
-    def __init__(self, agent_id: str, default_baselines: Optional[Dict[str, Dict[str, float]]] = None):
+
+    def __init__(
+        self, agent_id: str, default_baselines: Optional[Dict[str, Dict[str, float]]] = None
+    ):
         self.agent_id = agent_id
         # subjective map: target_agent_id -> {metric_name -> value}
         self.relations: Dict[str, Dict[str, float]] = {}
-        self.baselines = default_baselines or {}
-        
+        self.baselines = deepcopy(default_baselines or {})
+
     def _get_or_create_relation(self, target_id: str) -> Dict[str, float]:
         if target_id not in self.relations:
             # Load from baseline if exists, otherwise initialize to default neutral states (0.0)
@@ -24,7 +29,7 @@ class RelationshipManager:
                 "fear": baseline.get("fear", 0.0),
                 "friendship": baseline.get("friendship", 0.0),
                 "rivalry": baseline.get("rivalry", 0.0),
-                "loyalty": baseline.get("loyalty", 0.0)
+                "loyalty": baseline.get("loyalty", 0.0),
             }
         return self.relations[target_id]
 
@@ -40,7 +45,9 @@ class RelationshipManager:
         if metric in relation:
             old_val = relation[metric]
             relation[metric] = max(-1.0, min(1.0, old_val + amount))
-            logger.debug(f"Relationship for {self.agent_id} -> {target_id} [{metric}] updated: {old_val:.2f} -> {relation[metric]:.2f}")
+            logger.debug(
+                f"Relationship for {self.agent_id} -> {target_id} [{metric}] updated: {old_val:.2f} -> {relation[metric]:.2f}"
+            )
         else:
             logger.warning(f"Invalid relationship metric updated: {metric}")
 
@@ -57,46 +64,43 @@ class RelationshipManager:
             updates = {
                 "friendship": -0.15 * severity,
                 "respect": -0.05 * severity,
-                "rivalry": 0.10 * severity
+                "rivalry": 0.10 * severity,
             }
         elif event_type == "compliment":
-            updates = {
-                "friendship": 0.10 * severity,
-                "respect": 0.05 * severity
-            }
+            updates = {"friendship": 0.10 * severity, "respect": 0.05 * severity}
         elif event_type == "bribe":
             updates = {
                 "trust": -0.10 * severity,  # Suspect their morals
                 "friendship": 0.05 * severity,
-                "loyalty": 0.15 * severity
+                "loyalty": 0.15 * severity,
             }
         elif event_type == "shared_secret":
             updates = {
                 "trust": 0.20 * severity,
                 "friendship": 0.15 * severity,
-                "loyalty": 0.10 * severity
+                "loyalty": 0.10 * severity,
             }
         elif event_type == "betrayal":
             updates = {
                 "trust": -0.50 * severity,
                 "friendship": -0.40 * severity,
                 "loyalty": -0.50 * severity,
-                "rivalry": 0.30 * severity
+                "rivalry": 0.30 * severity,
             }
         elif event_type == "threaten":
             updates = {
                 "fear": 0.25 * severity,
                 "friendship": -0.25 * severity,
                 "trust": -0.15 * severity,
-                "respect": -0.10 * severity
+                "respect": -0.10 * severity,
             }
         elif event_type == "cooperated":
             updates = {
                 "trust": 0.10 * severity,
                 "friendship": 0.10 * severity,
-                "respect": 0.05 * severity
+                "respect": 0.05 * severity,
             }
-        
+
         self.update_batch(target_id, updates)
 
     def get_all_relationships(self) -> Dict[str, Dict[str, float]]:
