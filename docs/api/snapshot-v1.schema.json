@@ -1,0 +1,932 @@
+{
+  "$defs": {
+    "Action": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "pattern": "^[A-Z_]{1,32}$",
+          "title": "Type",
+          "type": "string"
+        },
+        "target": {
+          "default": "",
+          "maxLength": 120,
+          "title": "Target",
+          "type": "string"
+        },
+        "metadata": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "maxProperties": 16,
+          "title": "Metadata",
+          "type": "object"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "Action",
+      "type": "object"
+    },
+    "ActionDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "target_kind": {
+          "default": "none",
+          "enum": [
+            "none",
+            "location",
+            "character",
+            "object"
+          ],
+          "title": "Target Kind",
+          "type": "string"
+        },
+        "nearby": {
+          "default": true,
+          "title": "Nearby",
+          "type": "boolean"
+        },
+        "emotions": {
+          "additionalProperties": {
+            "maximum": 1,
+            "minimum": -1,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "anger",
+              "fear",
+              "suspicion",
+              "happiness",
+              "trust",
+              "guilt",
+              "confidence"
+            ]
+          },
+          "title": "Emotions",
+          "type": "object"
+        },
+        "relationships": {
+          "additionalProperties": {
+            "maximum": 1,
+            "minimum": -1,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "trust",
+              "respect",
+              "fear",
+              "friendship",
+              "rivalry",
+              "loyalty"
+            ]
+          },
+          "title": "Relationships",
+          "type": "object"
+        }
+      },
+      "title": "ActionDefinition",
+      "type": "object"
+    },
+    "CharacterDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "personality": {
+          "additionalProperties": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "maxProperties": 32,
+          "title": "Personality",
+          "type": "object"
+        },
+        "goals": {
+          "items": {
+            "$ref": "#/$defs/Goal"
+          },
+          "maxItems": 128,
+          "title": "Goals",
+          "type": "array"
+        },
+        "metadata": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "maxProperties": 32,
+          "title": "Metadata",
+          "type": "object"
+        },
+        "emotional_baselines": {
+          "additionalProperties": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "anger",
+              "fear",
+              "suspicion",
+              "happiness",
+              "trust",
+              "guilt",
+              "confidence"
+            ]
+          },
+          "title": "Emotional Baselines",
+          "type": "object"
+        },
+        "decay_rates": {
+          "additionalProperties": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "anger",
+              "fear",
+              "suspicion",
+              "happiness",
+              "trust",
+              "guilt",
+              "confidence"
+            ]
+          },
+          "title": "Decay Rates",
+          "type": "object"
+        },
+        "relationships": {
+          "patternProperties": {
+            "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$": {
+              "additionalProperties": {
+                "maximum": 1,
+                "minimum": -1,
+                "type": "number"
+              },
+              "propertyNames": {
+                "enum": [
+                  "trust",
+                  "respect",
+                  "fear",
+                  "friendship",
+                  "rivalry",
+                  "loyalty"
+                ]
+              },
+              "type": "object"
+            }
+          },
+          "title": "Relationships",
+          "type": "object"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Location"
+        },
+        "position": {
+          "$ref": "#/$defs/Position"
+        },
+        "max_short_term": {
+          "default": 10,
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Max Short Term",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "CharacterDefinition",
+      "type": "object"
+    },
+    "CharacterState": {
+      "additionalProperties": false,
+      "properties": {
+        "definition": {
+          "$ref": "#/$defs/CharacterDefinition"
+        },
+        "emotions": {
+          "additionalProperties": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "anger",
+              "fear",
+              "suspicion",
+              "happiness",
+              "trust",
+              "guilt",
+              "confidence"
+            ]
+          },
+          "title": "Emotions",
+          "type": "object"
+        },
+        "relationships": {
+          "patternProperties": {
+            "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$": {
+              "additionalProperties": {
+                "maximum": 1,
+                "minimum": -1,
+                "type": "number"
+              },
+              "propertyNames": {
+                "enum": [
+                  "trust",
+                  "respect",
+                  "fear",
+                  "friendship",
+                  "rivalry",
+                  "loyalty"
+                ]
+              },
+              "type": "object"
+            }
+          },
+          "title": "Relationships",
+          "type": "object"
+        },
+        "rumors": {
+          "items": {
+            "$ref": "#/$defs/Rumor"
+          },
+          "title": "Rumors",
+          "type": "array"
+        },
+        "last_action": {
+          "$ref": "#/$defs/Action"
+        },
+        "last_plan": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Last Plan",
+          "type": "array"
+        },
+        "last_reasoning": {
+          "title": "Last Reasoning",
+          "type": "string"
+        }
+      },
+      "required": [
+        "definition",
+        "emotions",
+        "relationships",
+        "rumors",
+        "last_action",
+        "last_plan",
+        "last_reasoning"
+      ],
+      "title": "CharacterState",
+      "type": "object"
+    },
+    "ClueState": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "owner": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "Owner",
+          "type": "string"
+        },
+        "secrecy": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Secrecy",
+          "type": "number"
+        },
+        "found_by": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 256,
+          "title": "Found By",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "owner",
+        "secrecy"
+      ],
+      "title": "ClueState",
+      "type": "object"
+    },
+    "EventDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "emotions": {
+          "additionalProperties": {
+            "maximum": 1,
+            "minimum": -1,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "anger",
+              "fear",
+              "suspicion",
+              "happiness",
+              "trust",
+              "guilt",
+              "confidence"
+            ]
+          },
+          "title": "Emotions",
+          "type": "object"
+        },
+        "relationships": {
+          "additionalProperties": {
+            "maximum": 1,
+            "minimum": -1,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "trust",
+              "respect",
+              "fear",
+              "friendship",
+              "rivalry",
+              "loyalty"
+            ]
+          },
+          "title": "Relationships",
+          "type": "object"
+        }
+      },
+      "title": "EventDefinition",
+      "type": "object"
+    },
+    "Goal": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "base_priority": {
+          "default": 0.5,
+          "maximum": 5,
+          "minimum": 0,
+          "title": "Base Priority",
+          "type": "number"
+        },
+        "current_priority": {
+          "default": 0.5,
+          "maximum": 5,
+          "minimum": 0,
+          "title": "Current Priority",
+          "type": "number"
+        },
+        "conditions": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "maxProperties": 32,
+          "title": "Conditions",
+          "type": "object"
+        },
+        "completion": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "maxProperties": 32,
+          "title": "Completion",
+          "type": "object"
+        },
+        "is_completed": {
+          "default": false,
+          "title": "Is Completed",
+          "type": "boolean"
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "metadata": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Metadata",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "description"
+      ],
+      "title": "Goal",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "MemoryRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "agent_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "content": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Content",
+          "type": "string"
+        },
+        "importance": {
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Importance",
+          "type": "integer"
+        },
+        "emotional_impact": {
+          "additionalProperties": {
+            "maximum": 1,
+            "minimum": -1,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "anger",
+              "fear",
+              "suspicion",
+              "happiness",
+              "trust",
+              "guilt",
+              "confidence"
+            ]
+          },
+          "title": "Emotional Impact",
+          "type": "object"
+        },
+        "timestamp": {
+          "minimum": 0,
+          "title": "Timestamp",
+          "type": "number"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "embedding": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Embedding"
+        },
+        "metadata": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Metadata",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "agent_id",
+        "content",
+        "importance",
+        "emotional_impact",
+        "timestamp",
+        "tags",
+        "metadata"
+      ],
+      "title": "MemoryRecord",
+      "type": "object"
+    },
+    "Position": {
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "default": 0,
+          "maximum": 1000000.0,
+          "minimum": -1000000.0,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "default": 0,
+          "maximum": 1000000.0,
+          "minimum": -1000000.0,
+          "title": "Y",
+          "type": "number"
+        },
+        "z": {
+          "default": 0,
+          "maximum": 1000000.0,
+          "minimum": -1000000.0,
+          "title": "Z",
+          "type": "number"
+        }
+      },
+      "title": "Position",
+      "type": "object"
+    },
+    "Rumor": {
+      "additionalProperties": false,
+      "description": "Data model for a rumor traveling through the social grid.",
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "origin_agent_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "Origin Agent Id",
+          "type": "string"
+        },
+        "about_agent_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "About Agent Id",
+          "type": "string"
+        },
+        "content": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Content",
+          "type": "string"
+        },
+        "fidelity": {
+          "default": 1.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Fidelity",
+          "type": "number"
+        },
+        "timestamp": {
+          "minimum": 0,
+          "title": "Timestamp",
+          "type": "number"
+        },
+        "spread_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Spread Count",
+          "type": "integer"
+        },
+        "raw_fact": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Raw Fact",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "origin_agent_id",
+        "about_agent_id",
+        "content",
+        "timestamp"
+      ],
+      "title": "Rumor",
+      "type": "object"
+    },
+    "WorldDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "default": "default",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "default": "World",
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "locations": {
+          "items": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 256,
+          "minItems": 1,
+          "title": "Locations",
+          "type": "array"
+        },
+        "default_location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Default Location"
+        },
+        "objects": {
+          "items": {
+            "$ref": "#/$defs/WorldObject"
+          },
+          "maxItems": 1000,
+          "title": "Objects",
+          "type": "array"
+        },
+        "actions": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ActionDefinition"
+          },
+          "maxProperties": 64,
+          "title": "Actions",
+          "type": "object"
+        },
+        "events": {
+          "maxProperties": 128,
+          "patternProperties": {
+            "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$": {
+              "$ref": "#/$defs/EventDefinition"
+            }
+          },
+          "title": "Events",
+          "type": "object"
+        },
+        "seed": {
+          "default": 0,
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "WorldDefinition",
+      "type": "object"
+    },
+    "WorldObject": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "location": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Location",
+          "type": "string"
+        },
+        "position": {
+          "$ref": "#/$defs/Position"
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "maxProperties": 32,
+          "title": "Properties"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "location"
+      ],
+      "title": "WorldObject",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "definition": {
+      "$ref": "#/$defs/WorldDefinition"
+    },
+    "tick": {
+      "minimum": 0,
+      "title": "Tick",
+      "type": "integer"
+    },
+    "revision": {
+      "minimum": 0,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "characters": {
+      "items": {
+        "$ref": "#/$defs/CharacterState"
+      },
+      "maxItems": 256,
+      "title": "Characters",
+      "type": "array"
+    },
+    "placements": {
+      "patternProperties": {
+        "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$": {
+          "type": "string"
+        }
+      },
+      "title": "Placements",
+      "type": "object"
+    },
+    "positions": {
+      "patternProperties": {
+        "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$": {
+          "$ref": "#/$defs/Position"
+        }
+      },
+      "title": "Positions",
+      "type": "object"
+    },
+    "objects": {
+      "items": {
+        "$ref": "#/$defs/WorldObject"
+      },
+      "title": "Objects",
+      "type": "array"
+    },
+    "flags": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Flags",
+      "type": "object"
+    },
+    "clues": {
+      "additionalProperties": {
+        "items": {
+          "$ref": "#/$defs/ClueState"
+        },
+        "type": "array"
+      },
+      "title": "Clues",
+      "type": "object"
+    },
+    "event_log": {
+      "items": {
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "type": "object"
+      },
+      "maxItems": 100,
+      "title": "Event Log",
+      "type": "array"
+    },
+    "legacy": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Legacy",
+      "type": "object"
+    },
+    "memories": {
+      "items": {
+        "$ref": "#/$defs/MemoryRecord"
+      },
+      "title": "Memories",
+      "type": "array"
+    },
+    "rng_state": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "integer"
+        },
+        {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      ],
+      "title": "Rng State",
+      "type": "array"
+    }
+  },
+  "required": [
+    "definition",
+    "tick",
+    "revision",
+    "characters",
+    "placements",
+    "positions",
+    "objects",
+    "flags",
+    "clues",
+    "event_log",
+    "memories",
+    "rng_state"
+  ],
+  "title": "Snapshot",
+  "type": "object"
+}

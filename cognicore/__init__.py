@@ -3,6 +3,7 @@ from cognicore.contracts import Action, WorldDefinition, WorldEvent
 from cognicore.goals.goal_types import Goal
 from cognicore.llm.client import LLMClient
 from cognicore.memory.memory_types import Memory, MemoryType
+from cognicore.persistence import WorldRepository
 from cognicore.rag.vector_store import SQLiteVectorStore
 from cognicore.rumors.rumor_system import Rumor
 from cognicore.simulation.orchestrator import SimulationOrchestrator
@@ -27,4 +28,5 @@ __all__ = [
     "Snapshot",
     "capture",
     "restore",
+    "WorldRepository",
 ]

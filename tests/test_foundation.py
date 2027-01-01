@@ -1,5 +1,6 @@
 import copy
 import json
+from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -11,6 +12,7 @@ from cognicore.goals.goal_types import Goal
 from cognicore.llm.client import LLMClient
 from cognicore.memory.manager import MemoryManager
 from cognicore.memory.memory_types import MemoryType
+from cognicore.persistence import Conflict, WorldRepository
 from cognicore.rag.vector_store import SQLiteVectorStore
 from cognicore.simulation.orchestrator import SimulationOrchestrator
 from cognicore.state import CharacterDefinition, capture, restore
@@ -173,6 +175,28 @@ def test_invalid_restore_rejected(engine, change):
         restore(data)
 
 
+def test_repository_atomicity_and_conflict(engine, tmp_path):
+    sim, store = engine
+    repo = WorldRepository(tmp_path)
+    repo.commit(sim, store, 0, "created")
+    before = repo.load("test")
+
+    def broken(sim, store):
+        sim.step()
+        raise ValueError("failed")
+
+    with pytest.raises(ValueError):
+        repo.mutate("test", broken, "tick")
+    assert repo.load("test") == before
+    repo.mutate("test", lambda sim, store: sim.step(), "tick", 1)
+    with pytest.raises(Conflict):
+        repo.commit(sim, store, 1, "stale")
+    assert repo.load("test").tick == 1
+    assert len(repo.replay("test", 0)[1]) == 2
+    with pytest.raises(ValueError):
+        repo.load("../outside")
+
+
 def test_provider_failure_is_observable_and_generic(monkeypatch):
     client = LLMClient()
     client.provider = "openai"
@@ -209,6 +233,37 @@ def test_gemini_generate_contract():
         client.client.models.generate_content.call_args.kwargs["config"]["response_mime_type"]
         == "application/json"
     )
+
+
+def test_concurrent_commits_do_not_lose_updates(engine, tmp_path):
+    sim, store = engine
+    repo = WorldRepository(tmp_path)
+    repo.commit(sim, store, 0, "created")
+
+    def advance(_):
+        try:
+            WorldRepository(tmp_path).mutate(
+                "test", lambda sim, store: sim.step(), "tick", expected_revision=1
+            )
+            return "ok"
+        except Conflict:
+            return "conflict"
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert sorted(pool.map(advance, range(2))) == ["conflict", "ok"]
+    assert repo.load("test").tick == 1
+
+
+def test_snapshot_capacity_rejection_atomic(engine, tmp_path):
+    sim, store = engine
+    repo = WorldRepository(tmp_path)
+    repo.commit(sim, store, 0, "created")
+    before = repo.load("test")
+    repo.max_snapshot_bytes = 100
+    with pytest.raises(ValueError):
+        repo.mutate("test", lambda sim, store: sim.step(), "tick")
+    assert repo.load("test") == before
+    assert len(repo.replay("test", 0)[1]) == 1
 
 
 def test_configuration_and_public_state_do_not_alias(engine):
