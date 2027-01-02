@@ -1,7 +1,10 @@
 import logging
 from copy import deepcopy
-from typing import Any, Dict, List, Optional
+from typing import Annotated, Any, Dict, List, Optional
 
+from pydantic import ConfigDict, Field, TypeAdapter
+
+from cognicore.contracts import Unit
 from cognicore.emotions.engine import EmotionEngine
 from cognicore.goals.goal_types import Goal
 from cognicore.llm.client import LLMClient
@@ -14,10 +17,25 @@ from cognicore.rumors.rumor_system import RumorTracker
 
 logger = logging.getLogger("cognicore.agents")
 
+# The same rules as CharacterDefinition.personality. They are repeated here because
+# cognicore.state imports this module.
+_PERSONALITY = TypeAdapter(
+    Annotated[Dict[str, Unit], Field(max_length=32)],
+    config=ConfigDict(title="personality", allow_inf_nan=False),
+)
+
 
 class Character:
     """
     Main Character Intelligence class. Represents an autonomous NPC agent.
+
+    Every ``personality`` value must be a finite number from 0 to 1, with at most 32 traits,
+    as in ``CharacterDefinition``. Anything else is malformed configuration and raises a
+    ``ValueError`` (pydantic's ``ValidationError``) that names the trait.
+
+    Traits are optional. The engine uses 0.5 for a missing ``aggression``, ``honesty`` or
+    ``greed``. An unknown trait name is not an error: its value is checked and kept in
+    ``personality``, but has no effect on the built-in behavior.
     """
 
     def __init__(
@@ -31,9 +49,12 @@ class Character:
         relationship_baselines: Optional[Dict[str, Dict[str, float]]] = None,
         metadata: Optional[Dict[str, Any]] = None,
     ):
+        # Check this first, so a bad value can't reach the sub-systems below.
+        personality = _PERSONALITY.validate_python(personality)
+
         self.id = agent_id
         self.name = name
-        self.personality = deepcopy(personality)
+        self.personality = personality
         self.goals = deepcopy(goals)
         self.vector_store = vector_store
         self.llm_client = llm_client
