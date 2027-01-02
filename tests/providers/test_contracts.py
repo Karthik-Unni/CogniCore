@@ -13,6 +13,7 @@ import json
 import socket
 import sys
 import types
+from collections.abc import Iterator
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import Mock
@@ -39,17 +40,25 @@ CREDENTIAL_ENV_VARS = (
 
 
 @pytest.fixture(autouse=True)
-def block_network_and_credentials(monkeypatch: pytest.MonkeyPatch) -> None:
+def block_network_and_credentials(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Guarantee zero real network activity and no inherited provider credentials."""
 
-    def _forbid(*args: Any, **kwargs: Any) -> Any:
-        raise AssertionError(f"Real network call forbidden in contract tests: {args} {kwargs}")
+    attempts: list[str] = []
+
+    def _forbid(operation: str) -> Any:
+        def blocked(*args: Any, **kwargs: Any) -> Any:
+            attempts.append(operation)
+            raise AssertionError(f"Real network call forbidden in contract tests: {operation}")
+
+        return blocked
 
     for var in CREDENTIAL_ENV_VARS:
         monkeypatch.delenv(var, raising=False)
-    monkeypatch.setattr(socket, "create_connection", _forbid)
-    monkeypatch.setattr(socket.socket, "connect", _forbid)
-    monkeypatch.setattr(requests.sessions.Session, "request", _forbid)
+    monkeypatch.setattr(socket, "create_connection", _forbid("socket.create_connection"))
+    monkeypatch.setattr(socket.socket, "connect", _forbid("socket.socket.connect"))
+    monkeypatch.setattr(requests.sessions.Session, "request", _forbid("Session.request"))
+    yield
+    assert not attempts, f"Forbidden network attempts: {attempts}"
 
 
 def _install_fake_openai(
