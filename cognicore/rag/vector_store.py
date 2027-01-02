@@ -10,12 +10,19 @@ from typing import Any, Dict, List, Optional
 logger = logging.getLogger("cognicore.rag")
 
 
+class StoreClosedError(RuntimeError):
+    """A memory store was used after close()."""
+
+
 class SQLiteVectorStore:
     """
     SQLite-backed Vector Store.
     Implements:
     - Pure-Python TF-IDF cosine similarity for local offline runs.
     - Floating-point vector cosine similarity for API-based runs (OpenAI/Gemini).
+
+    A store cannot be reopened: after close() (or leaving its `with` block), reads and
+    writes raise StoreClosedError. Calling close() again is a no-op.
     """
 
     def __init__(self, db_path: str = "cognicore_memories.db", llm_client: Optional[Any] = None):
@@ -23,15 +30,21 @@ class SQLiteVectorStore:
         self.llm_client = llm_client
         self._lock = RLock()
         self._active = None
+        self._closed = False
         self._memory_connection = (
             sqlite3.connect(":memory:", check_same_thread=False) if db_path == ":memory:" else None
         )
         self._init_db()
 
+    def _check_open(self):
+        if self._closed:
+            raise StoreClosedError("memory store is closed")
+
     @contextmanager
     def transaction(self):
         """Nested store calls share one atomic transaction; file connections are closed."""
         with self._lock:
+            self._check_open()
             if self._active is not None:
                 yield self._active
                 return
@@ -47,6 +60,7 @@ class SQLiteVectorStore:
 
     def close(self):
         with self._lock:
+            self._closed = True
             if self._memory_connection is not None:
                 self._memory_connection.close()
                 self._memory_connection = None
@@ -200,6 +214,7 @@ class SQLiteVectorStore:
         """
         Add a memory document to SQLite.
         """
+        self._check_open()  # fail before making a provider request
         embedding = None
         # Try getting real vector embedding from active API
         embedding_list = self._get_api_embedding(content)
@@ -285,6 +300,8 @@ class SQLiteVectorStore:
 
     def list_memories(self, agent_id=None, memory_type=None, limit=None, active_only=False):
         """Chronological retrieval, with type filtering before limiting; no embeddings call."""
+        if limit is not None and limit < 0:
+            raise ValueError("limit must be nonnegative")
         sql = "SELECT * FROM memories"
         params = []
         clauses = []
