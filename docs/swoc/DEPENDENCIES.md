@@ -1,0 +1,192 @@
+# Dependency graph
+
+Arrows point from prerequisite to dependent. Wave is topological depth, not automatic availability. Verify merged PRs before promotion.
+
+```mermaid
+flowchart TD
+  SDK_01["SDK-01"]
+  SDK_02["SDK-02"]
+  SDK_03["SDK-03"]
+  SDK_04["SDK-04"]
+  SDK_05["SDK-05"]
+  AI_01["AI-01"]
+  AI_02["AI-02"]
+  AI_03["AI-03"]
+  MEM_01["MEM-01"]
+  SOC_01["SOC-01"]
+  SOC_02["SOC-02"]
+  SOC_03["SOC-03"]
+  BACK_01["BACK-01"]
+  CLIENT_01["CLIENT-01"]
+  CLIENT_02["CLIENT-02"]
+  BACK_03["BACK-03"]
+  SEC_01["SEC-01"]
+  SEC_02["SEC-02"]
+  REL_01["REL-01"]
+  REL_02["REL-02"]
+  GAME_01["GAME-01"]
+  GAME_02["GAME-02"]
+  GAME_03["GAME-03"]
+  PERF_01["PERF-01"]
+  DEV_01["DEV-01"]
+  FE_01["FE-01"]
+  SDK_06["SDK-06"]
+  SDK_01 --> SDK_06
+  AI_04["AI-04"]
+  AI_02 --> AI_04
+  BACK_09 --> AI_04
+  AI_05["AI-05"]
+  AI_02 --> AI_05
+  SDK_05 --> AI_05
+  AI_06["AI-06"]
+  AI_05 --> AI_06
+  AI_07["AI-07"]
+  AI_06 --> AI_07
+  BACK_09 --> AI_07
+  MEM_02["MEM-02"]
+  SDK_04 --> MEM_02
+  MEM_03["MEM-03"]
+  MEM_02 --> MEM_03
+  MEM_01 --> MEM_03
+  MEM_04["MEM-04"]
+  MEM_02 --> MEM_04
+  REL_02 --> MEM_04
+  BACK_09 --> MEM_04
+  MEM_05["MEM-05"]
+  MEM_02 --> MEM_05
+  MEM_06["MEM-06"]
+  MEM_05 --> MEM_06
+  BACK_08 --> MEM_06
+  MEM_07["MEM-07"]
+  MEM_03 --> MEM_07
+  PERF_01 --> MEM_07
+  SOC_04["SOC-04"]
+  SDK_03 --> SOC_04
+  AI_06 --> SOC_04
+  BACK_09 --> SOC_04
+  SOC_05["SOC-05"]
+  SOC_02 --> SOC_05
+  BACK_09 --> SOC_05
+  SOC_06["SOC-06"]
+  MEM_02 --> SOC_06
+  SOC_07["SOC-07"]
+  SOC_03 --> SOC_07
+  SOC_06 --> SOC_07
+  AI_02 --> SOC_07
+  BACK_02 --> SOC_07
+  BACK_02["BACK-02"]
+  SDK_05 --> BACK_02
+  BACK_01 --> BACK_02
+  BACK_04["BACK-04"]
+  BACK_01 --> BACK_04
+  BACK_03 --> BACK_04
+  BACK_05["BACK-05"]
+  BACK_04 --> BACK_05
+  BACK_06["BACK-06"]
+  BACK_05 --> BACK_06
+  BACK_08 --> BACK_06
+  BACK_07["BACK-07"]
+  BACK_01 --> BACK_07
+  BACK_04 --> BACK_07
+  BACK_02 --> BACK_07
+  BACK_08["BACK-08"]
+  SDK_05 --> BACK_08
+  BACK_02 --> BACK_08
+  BACK_09["BACK-09"]
+  SDK_05 --> BACK_09
+  BACK_10["BACK-10"]
+  BACK_08 --> BACK_10
+  BACK_09 --> BACK_10
+  BACK_11["BACK-11"]
+  AI_06 --> BACK_11
+  BACK_08 --> BACK_11
+  BACK_12["BACK-12"]
+  BACK_01 --> BACK_12
+  SDK_05 --> BACK_12
+  BACK_13["BACK-13"]
+  BACK_02 --> BACK_13
+  SEC_02 --> BACK_13
+  BACK_14["BACK-14"]
+  SDK_05 --> BACK_14
+  BACK_15["BACK-15"]
+  BACK_02 --> BACK_15
+  CLIENT_03["CLIENT-03"]
+  CLIENT_02 --> CLIENT_03
+  BACK_02 --> CLIENT_03
+  CLIENT_04["CLIENT-04"]
+  CLIENT_03 --> CLIENT_04
+  BACK_03 --> CLIENT_04
+  CLIENT_05["CLIENT-05"]
+  CLIENT_01 --> CLIENT_05
+  BACK_03 --> CLIENT_05
+  FE_02["FE-02"]
+  FE_01 --> FE_02
+  CLIENT_04 --> FE_02
+  FE_03["FE-03"]
+  FE_01 --> FE_03
+  FE_04["FE-04"]
+  FE_03 --> FE_04
+  FE_05["FE-05"]
+  FE_04 --> FE_05
+  FE_06["FE-06"]
+  FE_01 --> FE_06
+  GAME_02 --> FE_06
+  FE_07["FE-07"]
+  FE_06 --> FE_07
+  FE_02 --> FE_07
+  FE_08["FE-08"]
+  FE_06 --> FE_08
+  FE_09["FE-09"]
+  FE_05 --> FE_09
+  FE_10["FE-10"]
+  FE_02 --> FE_10
+  SOC_07 --> FE_10
+  CLIENT_03 --> FE_10
+  FE_11["FE-11"]
+  FE_02 --> FE_11
+  BACK_10 --> FE_11
+  GAME_04["GAME-04"]
+  GAME_03 --> GAME_04
+  AI_07 --> GAME_04
+  GAME_05["GAME-05"]
+  GAME_01 --> GAME_05
+  SDK_05 --> GAME_05
+  BACK_09 --> GAME_05
+  GAME_06["GAME-06"]
+  GAME_05 --> GAME_06
+  MEM_02 --> GAME_06
+  BACK_02 --> GAME_06
+  GAME_07["GAME-07"]
+  GAME_06 --> GAME_07
+  SOC_07 --> GAME_07
+  BACK_08 --> GAME_07
+  DEV_02["DEV-02"]
+  FE_02 --> DEV_02
+  BACK_04 --> DEV_02
+  DEV_03["DEV-03"]
+  DEV_02 --> DEV_03
+  DEV_04["DEV-04"]
+  DEV_02 --> DEV_04
+  MEM_02 --> DEV_04
+  DEV_05["DEV-05"]
+  DEV_02 --> DEV_05
+  SOC_01 --> DEV_05
+  DEV_06["DEV-06"]
+  DEV_02 --> DEV_06
+  BACK_15 --> DEV_06
+  BACK_08 --> DEV_06
+  DEV_07["DEV-07"]
+  DEV_02 --> DEV_07
+  SDK_06 --> DEV_07
+  CLIENT_03 --> DEV_07
+  PERF_02["PERF-02"]
+  BACK_03 --> PERF_02
+  SDK_05 --> PERF_02
+  PERF_01 --> PERF_02
+  REL_03["REL-03"]
+  BACK_12 --> REL_03
+  REL_01 --> REL_03
+  REL_04["REL-04"]
+  REL_01 --> REL_04
+  BACK_14 --> REL_04
+```

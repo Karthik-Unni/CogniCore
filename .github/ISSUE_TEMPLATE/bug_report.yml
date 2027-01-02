@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a reproducible non-sensitive defect
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not report vulnerabilities, credentials or sensitive misconduct here. Follow SECURITY.md or CODE_OF_CONDUCT.md for confidential reporting. Check existing open and closed issues first."
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+      description: Explain the impact without private simulation data.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Include affected commit/version, platform, commands and synthetic inputs.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Tests and sanitized evidence
+      description: Include relevant failure output, not tokens or complete private logs.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and removed sensitive information.
+          required: true
