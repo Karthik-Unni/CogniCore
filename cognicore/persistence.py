@@ -6,12 +6,19 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
+from pydantic import ValidationError
+
 from cognicore.contracts import Update
+from cognicore.errors import Conflict, InvalidWorldState, WorldNotFound
 from cognicore.state import Snapshot, capture, restore
 
 
-class Conflict(ValueError):
-    """A caller attempted to overwrite a newer revision."""
+def _parse_stored(model, payload):
+    try:
+        return model.model_validate_json(payload)
+    except ValidationError as exc:
+        # The cause has the details. The message must not repeat stored values.
+        raise InvalidWorldState(f"stored world {model.__name__.lower()} is malformed") from exc
 
 
 class WorldRepository:
@@ -62,10 +69,10 @@ class WorldRepository:
                 "SELECT revision,snapshot FROM worlds WHERE id=?", (world_id,)
             ).fetchone()
         if row is None:
-            raise KeyError(world_id)
-        snapshot = Snapshot.model_validate_json(row[1])
+            raise WorldNotFound(world_id)
+        snapshot = _parse_stored(Snapshot, row[1])
         if snapshot.definition.id != world_id or snapshot.revision != row[0]:
-            raise ValueError("stored world identity/revision mismatch")
+            raise InvalidWorldState("stored world identity/revision mismatch")
         return snapshot
 
     def commit(self, simulation, store, expected_revision, kind):
@@ -121,13 +128,13 @@ class WorldRepository:
             db.execute("BEGIN")
             row = db.execute("SELECT snapshot FROM worlds WHERE id=?", (world_id,)).fetchone()
             if row is None:
-                raise KeyError(world_id)
-            snapshot = Snapshot.model_validate_json(row[0])
+                raise WorldNotFound(world_id)
+            snapshot = _parse_stored(Snapshot, row[0])
             rows = db.execute(
                 "SELECT payload FROM updates WHERE world_id=? AND sequence>? ORDER BY sequence",
                 (world_id, after),
             ).fetchall()
-        updates = [Update.model_validate_json(row[0]) for row in rows]
+        updates = [_parse_stored(Update, row[0]) for row in rows]
         valid = 0 <= after <= snapshot.revision and (
             after == snapshot.revision or (updates and updates[0].sequence == after + 1)
         )
