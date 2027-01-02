@@ -11,6 +11,28 @@ def read_path(path, world, agent):
     return value
 
 
+def diagnose_goal_conditions(goal, world, agent):
+    """Report missing paths in goal conditions and completion without mutation."""
+    diagnostics = []
+
+    for path in (*goal.conditions, *goal.completion):
+        value = {"world": world, "agent": agent}
+
+        for part in path.split("."):
+            if not isinstance(value, dict) or part not in value:
+                diagnostics.append(
+                    {
+                        "path": path,
+                        "reason": "missing_key",
+                    }
+                )
+                break
+
+            value = value[part]
+
+    return diagnostics
+
+
 class Goal(Contract):
     id: Identifier
     description: Text
