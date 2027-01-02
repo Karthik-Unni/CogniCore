@@ -1,8 +1,6 @@
 """Server-owned intelligence; no provider proxy or browser provider credentials."""
 
 import asyncio
-import json
-import os
 import secrets
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -31,6 +29,7 @@ from cognicore.backend.schemas import (
     StatePatch,
     TickRequest,
 )
+from cognicore.backend.settings import BackendSettings
 from cognicore.contracts import Action, CharacterView, Identifier, StreamFrame, WorldView
 from cognicore.memory.memory_types import MemoryType
 from cognicore.persistence import Conflict, WorldRepository
@@ -77,29 +76,16 @@ class Principal:
 
 
 def create_app(storage_dir=None, admin_token=None, player_tokens=None, allowed_origins=None):
-    admin_token = admin_token or os.environ.get("COGNICORE_ADMIN_TOKEN", "")
-    if len(admin_token) < 32:
-        raise ValueError("COGNICORE_ADMIN_TOKEN must contain at least 32 characters")
-    player_tokens = (
-        player_tokens
-        if player_tokens is not None
-        else json.loads(os.environ.get("COGNICORE_PLAYER_TOKENS", "{}"))
+    settings = BackendSettings.load(
+        storage_dir=storage_dir,
+        admin_token=admin_token,
+        player_tokens=player_tokens,
+        allowed_origins=allowed_origins,
     )
-    for token, binding in player_tokens.items():
-        if len(token) < 32 or token == admin_token or set(binding) != {"world_id", "actor_id"}:
-            raise ValueError("invalid player token configuration")
-        WorldRepository.validate_id(binding["world_id"])
-        WorldRepository.validate_id(binding["actor_id"])
-    origins = (
-        allowed_origins
-        if allowed_origins is not None
-        else os.environ.get(
-            "COGNICORE_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
-        ).split(",")
-    )
-    if "*" in origins:
-        raise ValueError("explicit origins are required")
-    repository = WorldRepository(storage_dir or os.environ.get("COGNICORE_STORAGE_DIR", ".data"))
+    admin_token = settings.admin_token
+    player_tokens = settings.player_tokens
+    origins = settings.allowed_origins
+    repository = WorldRepository(settings.storage_dir)
     app = FastAPI(
         title="CogniCore",
         version="0.2.0",
