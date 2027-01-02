@@ -6,32 +6,32 @@ See [assessment](ASSESSMENT.md), [participation](PARTICIPATION.md), [full specif
 
 | ID | Task / GitHub issue | Difficulty | Wave | Dependencies | Status |
 |---|---|---|---:|---|---|
-| SDK-01 | Validate personality values in direct Character construction | Medium | 1 | None | ready |
-| SDK-02 | Reject invalid emotion updates without partial mutation | Easy | 1 | None | ready |
-| SDK-03 | Validate relationship deltas before creating or updating edges | Easy | 1 | None | ready |
-| SDK-04 | Make memory-store lifecycle and query limits explicit | Easy | 1 | None | ready |
-| SDK-05 | Introduce stable repository exceptions without breaking callers | Medium | 1 | None | ready |
-| AI-01 | Add diagnostics for unresolved goal condition paths | Easy | 1 | None | ready |
-| AI-02 | Define an injectable decision-planner protocol | Medium | 1 | None | ready |
-| AI-03 | Create reproducible offline decision-quality fixtures | Medium | 1 | None | ready |
-| MEM-01 | Add an offline memory-retrieval relevance benchmark | Medium | 1 | None | ready |
-| SOC-01 | Make social-graph export deterministic and cover its edge cases | Easy | 1 | None | ready |
-| SOC-02 | Offer an opt-in rumor credibility policy using fidelity | Hard | 1 | None | ready |
-| SOC-03 | Expose private secret-sharing decision reasons | Medium | 1 | None | ready |
-| BACK-01 | Extract validated runtime settings from the app factory | Medium | 1 | None | ready |
-| CLIENT-01 | Add a small typed Python HTTP client for worlds and commands | Medium | 1 | None | ready |
-| CLIENT-02 | Generate TypeScript types from the published API contracts | Medium | 1 | None | ready |
-| BACK-03 | Cover WebSocket boundary and disconnect recovery cases | Easy | 1 | None | ready |
-| SEC-01 | Remediate legacy frontend development dependency findings | Medium | 1 | None | ready |
-| SEC-02 | Add canary-based credential and private-state log regression tests | Easy | 1 | None | ready |
-| REL-01 | Verify built distributions in an isolated core-only environment | Medium | 1 | None | ready |
-| REL-02 | Expand provider adapter contracts using deterministic fakes | Hard | 1 | None | ready |
-| GAME-01 | Author an original Ravenwood scenario definition fixture | Medium | 1 | None | ready |
-| GAME-02 | Define and validate licensed showcase asset manifests | Medium | 1 | None | ready |
-| GAME-03 | Implement a small deterministic navigation-graph library | Hard | 1 | None | ready |
-| PERF-01 | Add reproducible world persistence benchmarks | Medium | 1 | None | ready |
-| DEV-01 | Add a read-only snapshot inspection command | Medium | 1 | None | ready |
-| FE-01 | Create an isolated typed React Three Fiber showcase shell | Hard | 1 | None | ready |
+| SDK-01 | [Validate personality values in direct Character construction](https://github.com/Karthik-Unni/CogniCore/issues/3) | Medium | 1 | None | ready |
+| SDK-02 | [Reject invalid emotion updates without partial mutation](https://github.com/Karthik-Unni/CogniCore/issues/4) | Easy | 1 | None | ready |
+| SDK-03 | [Validate relationship deltas before creating or updating edges](https://github.com/Karthik-Unni/CogniCore/issues/5) | Easy | 1 | None | ready |
+| SDK-04 | [Make memory-store lifecycle and query limits explicit](https://github.com/Karthik-Unni/CogniCore/issues/6) | Easy | 1 | None | ready |
+| SDK-05 | [Introduce stable repository exceptions without breaking callers](https://github.com/Karthik-Unni/CogniCore/issues/7) | Medium | 1 | None | ready |
+| AI-01 | [Add diagnostics for unresolved goal condition paths](https://github.com/Karthik-Unni/CogniCore/issues/8) | Easy | 1 | None | ready |
+| AI-02 | [Define an injectable decision-planner protocol](https://github.com/Karthik-Unni/CogniCore/issues/9) | Medium | 1 | None | ready |
+| AI-03 | [Create reproducible offline decision-quality fixtures](https://github.com/Karthik-Unni/CogniCore/issues/10) | Medium | 1 | None | ready |
+| MEM-01 | [Add an offline memory-retrieval relevance benchmark](https://github.com/Karthik-Unni/CogniCore/issues/11) | Medium | 1 | None | ready |
+| SOC-01 | [Make social-graph export deterministic and cover its edge cases](https://github.com/Karthik-Unni/CogniCore/issues/12) | Easy | 1 | None | ready |
+| SOC-02 | [Offer an opt-in rumor credibility policy using fidelity](https://github.com/Karthik-Unni/CogniCore/issues/13) | Hard | 1 | None | ready |
+| SOC-03 | [Expose private secret-sharing decision reasons](https://github.com/Karthik-Unni/CogniCore/issues/14) | Medium | 1 | None | ready |
+| BACK-01 | [Extract validated runtime settings from the app factory](https://github.com/Karthik-Unni/CogniCore/issues/15) | Medium | 1 | None | ready |
+| CLIENT-01 | [Add a small typed Python HTTP client for worlds and commands](https://github.com/Karthik-Unni/CogniCore/issues/16) | Medium | 1 | None | ready |
+| CLIENT-02 | [Generate TypeScript types from the published API contracts](https://github.com/Karthik-Unni/CogniCore/issues/17) | Medium | 1 | None | ready |
+| BACK-03 | [Cover WebSocket boundary and disconnect recovery cases](https://github.com/Karthik-Unni/CogniCore/issues/18) | Easy | 1 | None | ready |
+| SEC-01 | [Remediate legacy frontend development dependency findings](https://github.com/Karthik-Unni/CogniCore/issues/19) | Medium | 1 | None | ready |
+| SEC-02 | [Add canary-based credential and private-state log regression tests](https://github.com/Karthik-Unni/CogniCore/issues/20) | Easy | 1 | None | ready |
+| REL-01 | [Verify built distributions in an isolated core-only environment](https://github.com/Karthik-Unni/CogniCore/issues/21) | Medium | 1 | None | ready |
+| REL-02 | [Expand provider adapter contracts using deterministic fakes](https://github.com/Karthik-Unni/CogniCore/issues/22) | Hard | 1 | None | ready |
+| GAME-01 | [Author an original Ravenwood scenario definition fixture](https://github.com/Karthik-Unni/CogniCore/issues/23) | Medium | 1 | None | ready |
+| GAME-02 | [Define and validate licensed showcase asset manifests](https://github.com/Karthik-Unni/CogniCore/issues/24) | Medium | 1 | None | ready |
+| GAME-03 | [Implement a small deterministic navigation-graph library](https://github.com/Karthik-Unni/CogniCore/issues/25) | Hard | 1 | None | ready |
+| PERF-01 | [Add reproducible world persistence benchmarks](https://github.com/Karthik-Unni/CogniCore/issues/26) | Medium | 1 | None | ready |
+| DEV-01 | [Add a read-only snapshot inspection command](https://github.com/Karthik-Unni/CogniCore/issues/27) | Medium | 1 | None | ready |
+| FE-01 | [Create an isolated typed React Three Fiber showcase shell](https://github.com/Karthik-Unni/CogniCore/issues/28) | Hard | 1 | None | ready |
 | SDK-06 | Resolve named personality profiles into validated character definitions | Medium | 2 | SDK-01 | blocked |
 | AI-04 | Add opt-in goal-selection hysteresis with persisted selection | Hard | 3 | AI-02, BACK-09 | blocked |
 | AI-05 | Select an eligible fallback goal before returning IDLE | Hard | 2 | AI-02, SDK-05 | blocked |

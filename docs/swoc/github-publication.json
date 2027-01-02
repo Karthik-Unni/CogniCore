@@ -1,0 +1,318 @@
+{
+  "repository": "Karthik-Unni/CogniCore",
+  "pull_request": {
+    "number": 29,
+    "html_url": "https://github.com/Karthik-Unni/CogniCore/pull/29",
+    "state": "open",
+    "draft": true
+  },
+  "exact_labels": [
+    "SWoC27",
+    "Easy",
+    "Medium",
+    "priority-medium",
+    "Hard",
+    "sdk",
+    "backend",
+    "frontend",
+    "game",
+    "memory",
+    "ai",
+    "simulation",
+    "security",
+    "testing",
+    "performance",
+    "devops",
+    "documentation",
+    "integration",
+    "ready",
+    "blocked",
+    "needs-changes",
+    "in-progress",
+    "needs-review",
+    "bug",
+    "enhancement",
+    "good first issue",
+    "help wanted",
+    "priority-high",
+    "priority-low"
+  ],
+  "created_labels": 24,
+  "existing_requested_labels": 5,
+  "milestones": {
+    "M1": {
+      "title": "Core SDK and Developer Experience",
+      "objective": "Make direct SDK use predictable.",
+      "deliverables": "Validation, lifecycle/errors, profiles and inspection tools.",
+      "dependencies": "Existing SDK contracts; other milestones consume stable errors.",
+      "completion": "All linked tasks pass regression tests and preserve compatible SDK calls.",
+      "github_number": 1
+    },
+    "M2": {
+      "title": "Character Intelligence and Decision-Making",
+      "objective": "Make configurable decisions reproducible.",
+      "deliverables": "Planner interfaces, diagnostics, evaluation, eligibility, schedules and cooldowns.",
+      "dependencies": "M1 errors; M4 migrations for new state.",
+      "completion": "Offline decision fixtures and restart equivalence pass for opt-in policies.",
+      "github_number": 2
+    },
+    "M3": {
+      "title": "Memory and Social Intelligence",
+      "objective": "Improve retrieval and grounded social behavior.",
+      "deliverables": "Relevance evaluation, filtering, consolidation, provenance, social policies and dialogue.",
+      "dependencies": "M1 validation; M2 planner seam; M4 migration/error contracts.",
+      "completion": "Independent relevance fixtures, disclosure boundaries and persistence tests pass.",
+      "github_number": 3
+    },
+    "M4": {
+      "title": "Backend and Client Integrations",
+      "objective": "Provide reliable client-facing commands and recovery.",
+      "deliverables": "Typed clients, settings/errors, auth lifecycle, idempotency, migrations and saves.",
+      "dependencies": "M1 repository errors; M7 stream regression coverage.",
+      "completion": "HTTP/stream contracts, isolation and full-process restart tests pass.",
+      "github_number": 4
+    },
+    "M5": {
+      "title": "Cinematic 3D Game Foundation",
+      "objective": "Establish an original measured playable scene foundation.",
+      "deliverables": "Typed shell, controls, physics, camera, assets, animation and rendering presets.",
+      "dependencies": "M4 transport before state binding; asset manifest before loaders.",
+      "completion": "Real-browser controls, cleanup, accessibility and rendering evidence reviewed.",
+      "github_number": 5
+    },
+    "M6": {
+      "title": "Game Mechanics and Developer Playground",
+      "objective": "Demonstrate actual Python intelligence in an original scenario.",
+      "deliverables": "Original Ravenwood fixture, object/evidence progression, dialogue UI and authorized inspector.",
+      "dependencies": "M2/M3 policies, M4 clients, M5 scene; private inspector boundary first.",
+      "completion": "An original investigation survives restart and player views exclude private inspector data.",
+      "github_number": 6
+    },
+    "M7": {
+      "title": "Security, Reliability and Performance",
+      "objective": "Measure and harden existing boundaries.",
+      "deliverables": "Dependency remediation, privacy/stream tests, budgets, readiness, telemetry and benchmarks.",
+      "dependencies": "Baseline tests first; API errors/settings for runtime controls.",
+      "completion": "No unresolved high/critical dependency findings without reviewed release block; privacy tests and reproducible measurements pass.",
+      "github_number": 7
+    },
+    "M8": {
+      "title": "Packaging, Deployment and Release",
+      "objective": "Make release candidates verifiable without premature publication.",
+      "deliverables": "Installed distributions, provider fakes, backup/restore, local containers and dry-run artifacts.",
+      "dependencies": "M1 errors, M7 readiness; explicit maintainer approval remains required for publication.",
+      "completion": "Core-only installed artifacts and backup restore verified; candidate checklist reviewed; no automatic deployment.",
+      "github_number": 8
+    }
+  },
+  "issues": [
+    {
+      "id": "SDK-01",
+      "number": 3,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/3",
+      "difficulty": "Medium",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "SDK-02",
+      "number": 4,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/4",
+      "difficulty": "Easy",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "SDK-03",
+      "number": 5,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/5",
+      "difficulty": "Easy",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "SDK-04",
+      "number": 6,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/6",
+      "difficulty": "Easy",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "SDK-05",
+      "number": 7,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/7",
+      "difficulty": "Medium",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "AI-01",
+      "number": 8,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/8",
+      "difficulty": "Easy",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "AI-02",
+      "number": 9,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/9",
+      "difficulty": "Medium",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "AI-03",
+      "number": 10,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/10",
+      "difficulty": "Medium",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "MEM-01",
+      "number": 11,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/11",
+      "difficulty": "Medium",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "SOC-01",
+      "number": 12,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/12",
+      "difficulty": "Easy",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "SOC-02",
+      "number": 13,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/13",
+      "difficulty": "Hard",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "SOC-03",
+      "number": 14,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/14",
+      "difficulty": "Medium",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "BACK-01",
+      "number": 15,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/15",
+      "difficulty": "Medium",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "CLIENT-01",
+      "number": 16,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/16",
+      "difficulty": "Medium",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "CLIENT-02",
+      "number": 17,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/17",
+      "difficulty": "Medium",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "BACK-03",
+      "number": 18,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/18",
+      "difficulty": "Easy",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "SEC-01",
+      "number": 19,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/19",
+      "difficulty": "Medium",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "SEC-02",
+      "number": 20,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/20",
+      "difficulty": "Easy",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "REL-01",
+      "number": 21,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/21",
+      "difficulty": "Medium",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "REL-02",
+      "number": 22,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/22",
+      "difficulty": "Hard",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "GAME-01",
+      "number": 23,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/23",
+      "difficulty": "Medium",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "GAME-02",
+      "number": 24,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/24",
+      "difficulty": "Medium",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "GAME-03",
+      "number": 25,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/25",
+      "difficulty": "Hard",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "PERF-01",
+      "number": 26,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/26",
+      "difficulty": "Medium",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "DEV-01",
+      "number": 27,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/27",
+      "difficulty": "Medium",
+      "verified_state": "open",
+      "assignees": []
+    },
+    {
+      "id": "FE-01",
+      "number": 28,
+      "url": "https://github.com/Karthik-Unni/CogniCore/issues/28",
+      "difficulty": "Hard",
+      "verified_state": "open",
+      "assignees": []
+    }
+  ]
+}

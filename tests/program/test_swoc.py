@@ -177,6 +177,9 @@ class FakeAPI:
 
 def test_partial_publication_resumes_without_duplicate_issues(manifest, monkeypatch):
     manifest["issues"] = manifest["issues"][:2]
+    # This fake remote starts empty even when the checked-in manifest is published.
+    for item in manifest["issues"]:
+        item.update(github_number=None, github_url=None, github_state=None)
     api = FakeAPI(manifest)
     checkpoints = []
     monkeypatch.setattr("tools.swoc.github.render", lambda _: None)
