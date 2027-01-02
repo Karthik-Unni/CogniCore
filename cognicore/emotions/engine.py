@@ -57,12 +57,22 @@ class EmotionEngine:
             logger.warning(f"Attempted to update non-existent emotion: {emotion}")
 
     def update_batch(self, updates: Dict[str, float]):
-        for amount in updates.values():
+        pending = {}
+
+        for emotion, amount in updates.items():
             if not math.isfinite(amount):
                 raise ValueError("Amount must be finite")
 
-        for emotion, amount in updates.items():
-            self.update_emotion(emotion, amount)
+            if emotion in self.current_emotions:
+                old_val = self.current_emotions[emotion]
+                pending[emotion] = max(0.0, min(1.0, old_val + amount))
+            else:
+                logger.warning(f"Attempted to update non-existent emotion: {emotion}")
+
+        for emotion, new_val in pending.items():
+            old_val = self.current_emotions[emotion]
+            self.current_emotions[emotion] = new_val
+            logger.debug(f"Emotion {emotion} updated: {old_val:.2f} -> {new_val:.2f}")
 
     def tick(self, ticks: float = 1.0):
         """
