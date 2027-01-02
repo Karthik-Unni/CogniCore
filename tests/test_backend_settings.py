@@ -131,6 +131,30 @@ def test_invalid_origins_fail_before_opening_storage(tmp_path, monkeypatch, orig
     assert not (tmp_path / "worlds.sqlite3").exists()
 
 
+def test_underscore_hostname_allows_only_the_configured_origin(tmp_path, monkeypatch):
+    origin = "http://web_app:5173"
+    monkeypatch.setenv("COGNICORE_ALLOWED_ORIGINS", origin)
+    with TestClient(create_app(tmp_path, ADMIN)) as client:
+        headers = {"Access-Control-Request-Method": "GET", "Origin": origin}
+        response = client.options("/v1/worlds", headers=headers)
+        assert response.headers["access-control-allow-origin"] == origin
+        headers["Origin"] = "http://web-app:5173"
+        assert client.options("/v1/worlds", headers=headers).status_code == 400
+
+
+@pytest.mark.parametrize("raw", ["", "   "])
+def test_blank_origins_disable_browser_access(tmp_path, monkeypatch, raw):
+    monkeypatch.setenv("COGNICORE_ALLOWED_ORIGINS", raw)
+    assert BackendSettings.load(admin_token=ADMIN).allowed_origins == ()
+    with TestClient(create_app(tmp_path, ADMIN)) as client:
+        response = client.options(
+            "/v1/worlds",
+            headers={"Access-Control-Request-Method": "GET", "Origin": "http://localhost:5173"},
+        )
+        assert response.status_code == 400
+        assert "access-control-allow-origin" not in response.headers
+
+
 def test_explicit_arguments_take_precedence(tmp_path, monkeypatch):
     monkeypatch.setenv("COGNICORE_STORAGE_DIR", str(tmp_path / "unused"))
     monkeypatch.setenv("COGNICORE_ADMIN_TOKEN", "short")

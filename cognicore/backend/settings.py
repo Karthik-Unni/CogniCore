@@ -58,7 +58,7 @@ def _valid_origin(origin: str) -> bool:
     if ":" in host:  # urlsplit validates bracketed IPv6 addresses.
         return url.netloc.lower() == f"[{host}]" + (f":{port}" if port is not None else "")
     return all(
-        re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label)
+        re.fullmatch(r"[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?", label)
         for label in host.removesuffix(".").split(".")
     )
 
@@ -88,7 +88,7 @@ class BackendSettings:
 
         if allowed_origins is None:
             raw = os.environ.get("COGNICORE_ALLOWED_ORIGINS", DEFAULT_ORIGINS)
-            allowed_origins = raw.split(",")
+            allowed_origins = raw.split(",") if raw.strip() else []
         if isinstance(allowed_origins, (str, bytes, Mapping)) or not isinstance(
             allowed_origins, Collection
         ):
