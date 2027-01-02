@@ -1,9 +1,18 @@
 import logging
+from enum import Enum
 from typing import Dict
 
 from cognicore.memory.memory_types import Memory
 
 logger = logging.getLogger("cognicore.secrets")
+
+
+class DisclosureReason(str, Enum):
+    """Why an NPC does or doesn't share its own secret. Never says what the secret is."""
+
+    ALLOWED = "allowed"
+    INSUFFICIENT_TRUST = "insufficient_trust"
+    ALREADY_DISCLOSED = "already_disclosed"
 
 
 class SecretSystem:
@@ -24,12 +33,32 @@ class SecretSystem:
         """
         NPC decides if they trust another villager enough to share their own secret.
         """
+        reason = SecretSystem._own_secret_decision(
+            secret, target_agent_id, target_trust, target_friendship, agent_emotions
+        )
+        allowed = reason is DisclosureReason.ALLOWED
+        if allowed:
+            logger.debug("Secret disclosure threshold satisfied")
+        return allowed
+
+    @staticmethod
+    def _own_secret_decision(
+        secret: Memory,
+        target_agent_id: str,
+        target_trust: float,
+        target_friendship: float,
+        agent_emotions: Dict[str, float],
+    ) -> DisclosureReason:
+        """
+        The rule behind should_reveal_own_secret, with the reason for its answer.
+        For private debugging: not part of the public API or any endpoint.
+        """
         secrecy_level = secret.metadata.get("secrecy_level", 0.5)
 
         # If the secret has already been shared with this target, no need to re-evaluate
         exposed_to = secret.metadata.get("exposed_to", [])
         if target_agent_id in exposed_to:
-            return False
+            return DisclosureReason.ALREADY_DISCLOSED
 
         # Threshold increases with secrecy level
         # A secret with secrecy_level 0.8 requires trust > 0.7
@@ -46,10 +75,9 @@ class SecretSystem:
 
         required_trust = max(0.2, min(0.95, required_trust))
 
-        decision = target_trust >= required_trust
-        if decision:
-            logger.debug("Secret disclosure threshold satisfied")
-        return decision
+        if target_trust >= required_trust:
+            return DisclosureReason.ALLOWED
+        return DisclosureReason.INSUFFICIENT_TRUST
 
     @staticmethod
     def should_expose_others_secret(
