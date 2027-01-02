@@ -1,8 +1,11 @@
 import logging
+import math
 from copy import deepcopy
 from typing import Dict, Optional
 
 logger = logging.getLogger("cognicore.relationships")
+
+RELATION_METRICS = ("trust", "respect", "fear", "friendship", "rivalry", "loyalty")
 
 
 class RelationshipManager:
@@ -24,12 +27,7 @@ class RelationshipManager:
             # Load from baseline if exists, otherwise initialize to default neutral states (0.0)
             baseline = self.baselines.get(target_id, {})
             self.relations[target_id] = {
-                "trust": baseline.get("trust", 0.0),
-                "respect": baseline.get("respect", 0.0),
-                "fear": baseline.get("fear", 0.0),
-                "friendship": baseline.get("friendship", 0.0),
-                "rivalry": baseline.get("rivalry", 0.0),
-                "loyalty": baseline.get("loyalty", 0.0),
+                metric: baseline.get(metric, 0.0) for metric in RELATION_METRICS
             }
         return self.relations[target_id]
 
@@ -40,18 +38,34 @@ class RelationshipManager:
     def update_metric(self, target_id: str, metric: str, amount: float):
         """
         Adjust a specific relationship metric, clamped between -1.0 and 1.0.
+
+        The delta and the metric name are validated before the relationship is
+        read or created, so a rejected update leaves no edge behind.
         """
-        relation = self._get_or_create_relation(target_id)
-        if metric in relation:
-            old_val = relation[metric]
-            relation[metric] = max(-1.0, min(1.0, old_val + amount))
-            logger.debug(
-                f"Relationship for {self.agent_id} -> {target_id} [{metric}] updated: {old_val:.2f} -> {relation[metric]:.2f}"
-            )
-        else:
+        if not math.isfinite(amount):
+            raise ValueError("Amount must be finite")
+        if metric not in RELATION_METRICS:
             logger.warning(f"Invalid relationship metric updated: {metric}")
+            return
+
+        relation = self._get_or_create_relation(target_id)
+        old_val = relation[metric]
+        relation[metric] = max(-1.0, min(1.0, old_val + amount))
+        logger.debug(
+            f"Relationship for {self.agent_id} -> {target_id} [{metric}] updated: {old_val:.2f} -> {relation[metric]:.2f}"
+        )
 
     def update_batch(self, target_id: str, updates: Dict[str, float]):
+        """
+        Apply several metric deltas at once.
+
+        Every delta is validated before any of them is applied, so a batch that
+        carries a non-finite amount changes nothing.
+        """
+        for amount in updates.values():
+            if not math.isfinite(amount):
+                raise ValueError("Amount must be finite")
+
         for metric, amount in updates.items():
             self.update_metric(target_id, metric, amount)
 
