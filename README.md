@@ -19,7 +19,12 @@
 
 The current branch contains SDK **0.2.0 (unreleased)** and an authenticated FastAPI backend with complete world persistence, isolated simulations, validated commands and recoverable WebSocket updates. Start with the [backend guide](docs/BACKEND.md), [API example](examples/backend_demo.py), [migration notes](docs/MIGRATION_0_2.md) and [verification report](docs/PHASE2_REPORT.md). The original browser demo remains a legacy prototype; it does not use this backend yet and is not suitable for public deployment.
 
+
 ---
+
+### Available as an AI Agent Skill
+
+CogniCore is now available for free on [Agensi](https://www.agensi.io/skills/cognicore-ai-character-agent-simulator), supporting compatible coding agents such as Claude Code, Codex and Cursor.
 
 ## What is CogniCore?
 
