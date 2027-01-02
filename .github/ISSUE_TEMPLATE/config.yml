@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Confidential security or conduct report
+    url: https://github.com/Karthik-Unni/CogniCore/blob/main/SECURITY.md
+    about: Use the approved private contact; never disclose sensitive reports in public issues.

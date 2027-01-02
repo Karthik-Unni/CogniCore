@@ -1,0 +1,28 @@
+name: Feature proposal
+description: Propose a focused engineering improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and current implementation
+      description: Reference actual code and explain why existing functionality is insufficient.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior and boundaries
+      description: Keep one coherent responsibility; identify dependencies and what is out of scope.
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Acceptance criteria and tests
+      description: Describe observable outcomes, failure cases and compatibility concerns.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: "This form does not grant assignment or SWoC eligibility. Maintainers review scope and labels. Do not post sensitive security or conduct reports publicly."

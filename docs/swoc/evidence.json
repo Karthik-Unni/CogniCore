@@ -1,0 +1,195 @@
+{
+  "baseline_commit": "ded001ce4a2f550c0b835b67d78d27cd43c04240",
+  "python": "3.13.9",
+  "tests": {
+    "existing": 58,
+    "program": 20,
+    "total_passed": 78,
+    "warnings": 1,
+    "coverage_percent": 87.06896551724138
+  },
+  "audit": {
+    "python_findings": 0,
+    "python_skips": [
+      {
+        "name": "cognicore-sdk",
+        "skip_reason": "Dependency not found on PyPI and could not be audited: cognicore-sdk (0.2.0)"
+      }
+    ],
+    "frontend_all": {
+      "info": 0,
+      "low": 0,
+      "moderate": 5,
+      "high": 6,
+      "critical": 2,
+      "total": 13
+    },
+    "frontend_runtime": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  },
+  "remote_baseline": {
+    "rulesets": [],
+    "private_reporting": {
+      "enabled": false
+    },
+    "baseline_ci": {
+      "url": "https://github.com/Karthik-Unni/CogniCore/actions/runs/53280950311",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "verify (ubuntu-latest)",
+          "conclusion": "success"
+        },
+        {
+          "name": "verify (windows-latest)",
+          "conclusion": "success"
+        }
+      ]
+    }
+  },
+  "graphics_candidates": [
+    {
+      "name": "react",
+      "version": "19.3.1",
+      "peerDependencies": null,
+      "engines": {
+        "node": ">=0.10.0"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "react-dom",
+      "version": "19.3.1",
+      "peerDependencies": {
+        "react": "^19.3.1"
+      },
+      "engines": null,
+      "license": "MIT"
+    },
+    {
+      "name": "three",
+      "version": "0.188.0",
+      "peerDependencies": null,
+      "engines": null,
+      "license": "MIT"
+    },
+    {
+      "name": "@react-three/fiber",
+      "version": "9.8.2",
+      "peerDependencies": {
+        "expo": ">=43.0",
+        "react": ">=19 <19.4",
+        "three": ">=0.156",
+        "expo-gl": ">=11.0",
+        "react-dom": ">=19 <19.4",
+        "expo-asset": ">=8.4",
+        "react-native": ">=0.78",
+        "expo-file-system": ">=11.0"
+      },
+      "engines": null,
+      "license": "MIT"
+    },
+    {
+      "name": "@react-three/drei",
+      "version": "10.7.9",
+      "peerDependencies": {
+        "react": "^19",
+        "three": ">=0.159",
+        "react-dom": "^19",
+        "@react-three/fiber": "^9.0.0"
+      },
+      "engines": null,
+      "license": "MIT"
+    },
+    {
+      "name": "@react-three/rapier",
+      "version": "2.2.0",
+      "peerDependencies": {
+        "react": "^19",
+        "three": ">=0.159.0",
+        "@react-three/fiber": "^9.0.4"
+      },
+      "engines": null,
+      "license": null
+    },
+    {
+      "name": "gsap",
+      "version": "3.15.1",
+      "peerDependencies": null,
+      "engines": null,
+      "license": "Standard 'no charge' license: https://gsap.com/standard-license."
+    },
+    {
+      "name": "zustand",
+      "version": "5.1.1",
+      "peerDependencies": {
+        "immer": ">=9.0.6",
+        "react": ">=18.0.0",
+        "@types/react": ">=18.0.0",
+        "use-sync-external-store": ">=1.2.0"
+      },
+      "engines": {
+        "node": ">=12.20.0"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "vite",
+      "version": "8.4.6",
+      "peerDependencies": {
+        "tsx": "^4.8.1",
+        "jiti": ">=1.21.0",
+        "less": "^4.0.0",
+        "sass": "^1.70.0",
+        "yaml": "^2.4.2",
+        "stylus": ">=0.54.8",
+        "terser": "^5.16.0",
+        "esbuild": "^0.27.0 || ^0.28.0",
+        "sugarss": "^5.0.0",
+        "@types/node": "^20.19.0 || >=22.12.0",
+        "sass-embedded": "^1.70.0",
+        "@vitejs/devtools": "^0.7.1 || ^0.8.0 || ^0.9.0"
+      },
+      "engines": {
+        "node": "^20.19.0 || >=22.12.0"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "postprocessing",
+      "version": "6.39.7",
+      "peerDependencies": {
+        "three": ">=0.168.0 <0.189.0"
+      },
+      "engines": null,
+      "license": "Zlib"
+    },
+    {
+      "name": "@react-three/postprocessing",
+      "version": "3.2.4",
+      "peerDependencies": {
+        "react": "^19.0.0",
+        "three": ">= 0.156.0",
+        "postprocessing": "^6.36.0",
+        "@react-three/fiber": ">=9.7.0"
+      },
+      "engines": null,
+      "license": "MIT"
+    }
+  ],
+  "graphics_validation": "strict peer resolution only; no runtime rendering validation",
+  "checks": {
+    "ruff": "passed",
+    "frontend_build": "passed",
+    "frontend_lint": "passed; inline script not covered",
+    "wheel_sdist_build": "passed",
+    "readme_sdk_examples": "passed",
+    "manifest_documentation": "passed"
+  }
+}
