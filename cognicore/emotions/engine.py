@@ -1,4 +1,5 @@
 import logging
+import math
 from typing import Dict, Optional
 
 logger = logging.getLogger("cognicore.emotions")
@@ -44,6 +45,8 @@ class EmotionEngine:
         """
         Modify an emotional state by a specific amount, clamping between 0.0 and 1.0.
         """
+        if not math.isfinite(amount):
+            raise ValueError("Amount must be finite")
         if emotion in self.current_emotions:
             old_val = self.current_emotions[emotion]
             self.current_emotions[emotion] = max(0.0, min(1.0, old_val + amount))
@@ -54,13 +57,29 @@ class EmotionEngine:
             logger.warning(f"Attempted to update non-existent emotion: {emotion}")
 
     def update_batch(self, updates: Dict[str, float]):
+        pending = {}
+
         for emotion, amount in updates.items():
-            self.update_emotion(emotion, amount)
+            if not math.isfinite(amount):
+                raise ValueError("Amount must be finite")
+
+            if emotion in self.current_emotions:
+                old_val = self.current_emotions[emotion]
+                pending[emotion] = max(0.0, min(1.0, old_val + amount))
+            else:
+                logger.warning(f"Attempted to update non-existent emotion: {emotion}")
+
+        for emotion, new_val in pending.items():
+            old_val = self.current_emotions[emotion]
+            self.current_emotions[emotion] = new_val
+            logger.debug(f"Emotion {emotion} updated: {old_val:.2f} -> {new_val:.2f}")
 
     def tick(self, ticks: float = 1.0):
         """
         Decays emotional states towards their baseline values over ticks.
         """
+        if not math.isfinite(ticks) or ticks < 0:
+            raise ValueError("Ticks must be finite and non-negative")
         for emotion, current in self.current_emotions.items():
             baseline = self.baselines.get(emotion, 0.0)
             decay = self.decay_rates.get(emotion, 0.05) * ticks
