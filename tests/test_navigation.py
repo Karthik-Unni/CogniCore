@@ -58,9 +58,7 @@ def test_equal_cost_routes_are_stable_under_input_permutations():
 
 
 def test_cheaper_path_replaces_stale_heap_entry():
-    nav = graph(
-        ["s", "a", "b", "t"], [("s", "a", 9), ("s", "b", 1), ("b", "a", 1), ("a", "t", 1)]
-    )
+    nav = graph(["s", "a", "b", "t"], [("s", "a", 9), ("s", "b", 1), ("b", "a", 1), ("a", "t", 1)])
     assert nav.shortest_route("s", "t") == Route(("s", "b", "a", "t"), 3)
 
 
@@ -153,6 +151,8 @@ def test_tiny_graphs_match_exhaustive_simple_paths():
                 if result.reachable:
                     assert result.path[0] == start and result.path[-1] == goal
                     assert len(set(result.path)) == len(result.path)
-                    assert sum(costs[pair] for pair in zip(result.path, result.path[1:])) == expected
+                    assert (
+                        sum(costs[pair] for pair in zip(result.path, result.path[1:])) == expected
+                    )
                 else:
                     assert result.path == ()
